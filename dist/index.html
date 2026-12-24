@@ -1,0 +1,916 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>$HFT Goblin Dashboard | Super Happy Fun Time</title>
+<link rel="icon" href="happy.png?v=3"><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182832,transparent 70%),#090f15;color:#eef1ee;font:15px system-ui}main{max-width:1210px;margin:auto;padding:4vw 3%}header,section,button,.row{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}h1,h2{font:normal 31px Georgia;margin:0}h1,b{color:#efca81}small,footer{color:#9baeb9;font-size:13px}button,input{font:inherit;background:#1b2833;color:inherit;cursor:pointer;border:1px solid #30414c;border-radius:7px;padding:10px}button:hover,.on{background:#293a42;border-color:#c39b58}article,aside{background:#101a23;border:1px solid #2a3944;border-radius:13px;padding:22px;min-width:0}.layout{margin-top:24px;display:grid;grid-template-columns:310px 1fr;gap:18px}input{width:100%;margin:16px 0}aside button{width:100%;background:transparent;border-color:transparent;text-align:left;padding:9px 6px}img{width:36px;border-radius:7px}button span{margin-left:auto;text-align:right}em{font:13px system-ui;color:#58dfb0}.down{color:#ff897f}#price{font-size:32px;margin:23px 0 4px;font-variant-numeric:tabular-nums}canvas{width:100%;height:290px;display:block;margin:12px 0}footer{margin:20px 0;line-height:1.8}a{color:#ebc882}#stats{border-top:1px solid #30404b;padding-top:18px;flex-wrap:wrap}#stats div{line-height:1.8}#results{max-height:230px;overflow:auto}#ranges{gap:4px}#ranges button{font-size:13px}#tip{min-height:22px;color:#efca81}#list{max-height:465px;overflow:auto}@media(max-width:800px){.layout{display:flex;flex-direction:column}article{order:-1}header,.row{flex-wrap:wrap}article{padding:15px}h2{font-size:24px}canvas{height:230px}}
+
+body{background:radial-gradient(ellipse at 24% 0%,#382914,transparent 54%),#100f11;color:#fff6e3;min-height:100vh}
+main{padding-top:36px}header{border-bottom:1px solid #78572b;padding-bottom:24px;position:relative}
+header:after{content:"";position:absolute;bottom:-5px;left:50%;background:#ffd247;box-shadow:0 0 0 4px #211b14,0 0 0 5px #98682b;width:9px;height:9px;transform:rotate(45deg)}
+.brand{display:flex;align-items:center;gap:21px}
+.guild,.market small{font:bold 12px system-ui;text-transform:uppercase;letter-spacing:.23em;color:#ffc04c;margin-bottom:4px}
+h1{font:bold clamp(29px,3.5vw,46px) Georgia;color:#ffda4f}h1 span{font-weight:normal;color:#fff0c9}
+button,input,select{background:#24201c;border-color:#493b2d;color:#fff2d8}button:hover,.on{background:linear-gradient(110deg,#473318,#2b231a);border-color:#edb338}
+article,aside{background:linear-gradient(140deg,#201e1d,#161517);border-color:#54422c;box-shadow:inset 0 1px #ffffff09,0 12px 32px #0003}
+article{border-top:2px solid #e2a739}h2,#price,b,a,#tip{color:#ffda61}small,footer{color:#bdb5a7}#stats{border-color:#52412c}
+#refresh{background:linear-gradient(#ffdd59,#ffac23);color:#291a09;font-weight:700;border-color:#ffe078}#refresh:disabled{opacity:.7}
+
+@media(max-width:850px){header{flex-wrap:wrap}.market br{display:none}.market small{margin-right:10px;letter-spacing:.08em}header section{width:100%;justify-content:space-between}}
+@media(max-width:550px){.brand{gap:13px}.guild{font-size:10px;letter-spacing:.13em}h1{font-size:clamp(18px,5.6vw,29px)}.market small{display:block;margin:0}}
+
+.brand{gap:12px}
+.mascot,.mascot:hover{position:relative;isolation:isolate;display:grid;place-items:center;padding:0;border:none;background:radial-gradient(ellipse,#ffb50047,transparent 70%);width:110px;height:86px;flex:none}
+.mascot img{width:100%;height:100%;position:absolute;object-fit:contain;transform:scale(1.17);filter:drop-shadow(0 3px 4px #120801ba);transition:transform .22s}
+.mascot:hover img,.mascot:focus-visible img{transform:scale(1.25) rotate(-7deg)}
+.mascot i{position:absolute;pointer-events:none;font:normal 18px Georgia;z-index:2}
+@media(max-width:550px){.mascot{width:68px;height:60px}.brand{gap:8px}}
+@media(prefers-reduced-motion:reduce){.mascot img{transition:none}.mascot:hover img{transform:scale(1.17)}}
+
+.itempic{flex:none;width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid #896b3f;background:#30251a;color:#ffdc7a;display:grid;place-items:center;font-size:11px}
+#titlebar .itempic{width:42px;height:42px}
+#results button,#list button{gap:8px;overflow-wrap:anywhere}#results small{margin-left:auto;font-size:11px}#list span{min-width:63px}
+#titlebar{min-width:0;overflow-wrap:anywhere}#ranges{flex:none}article>.row{flex-wrap:wrap}
+
+.hotgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0 10px}
+.hotgrid article{padding:16px;--accent:#64e1b1;border-top-color:var(--accent)}
+.hotgrid article+article{--accent:#ffb15f}
+.hotgrid h2{font:700 16px system-ui;letter-spacing:.12em;color:var(--accent)}
+.hotgrid button{display:grid;grid-template-columns:15px 34px 1fr auto;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;border-top-color:#372f26;border-radius:0;padding:9px 4px;align-items:center}
+.hotgrid button:hover{background:#33291c;border-color:#af8448;border-radius:6px}
+.hotgrid button small{display:block;font-size:12px;margin-top:2px}
+.hotgrid button em{color:var(--accent);font-weight:bold}
+.hotgrid .row{margin-bottom:12px}.hotgrid b{color:#c4ab7c}.hotgrid span{font-variant-numeric:tabular-nums}
+@media(max-width:870px){.hotgrid{grid-template-columns:1fr}.hotgrid article{padding:12px}.hotgrid button{font-size:14px;gap:6px}}
+
+#clearWatch:disabled,#remove:disabled{opacity:.45;cursor:default}
+.layout article.empty>*{display:none}
+.layout article.empty{display:grid;place-items:center;min-height:220px;text-align:center}
+.layout article.empty:before{content:"Search for an item or select a Hot Buy or Hot Sell to start tracking prices.";color:#efd196;max-width:350px;line-height:1.6}
+
+.crafting{margin-top:22px;padding:19px}.crafttabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}.crafttabs button{padding:8px 12px;font-size:14px}.crafttabs .on{color:#ffda61}
+#materials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 15px}
+#materials button{border:0;border-top:1px solid #43372b;border-radius:0;background:transparent;text-align:left;font-size:14px;padding:9px 4px;gap:9px}
+#materials button:hover,#materials button:focus-visible{background:#392e1c}
+#materials span{flex:none;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){#materials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#materials{grid-template-columns:1fr}.crafttabs button{flex:1 0 40%}.crafting{padding:12px}}
+
+#hotCraft{background:linear-gradient(110deg,#382912,#231f1b 75%);border:1px solid #805b26;border-radius:10px;padding:16px;margin:0 0 18px}
+#hotCraft .row{flex-wrap:wrap;gap:10px}
+#hotCraft button{text-align:left;min-width:0;background:none;border:0;padding:6px 0;color:#fff1ca;font-weight:600}
+#hotCraft button:hover{text-decoration:underline}
+#hotCraft summary{color:#ffdc85;font-size:14px;cursor:pointer;padding-top:10px}
+#hotCraft details .row{padding:8px 0;border-bottom:1px solid #493a26;font-size:14px}
+#hotCraft details small{display:block;line-height:1.55;margin-top:5px}
+#hotCraft .gain{color:#67e1aa;font-size:21px;font-weight:600}
+#hotCraft strong{color:#ffd459;letter-spacing:.13em;font-size:13px}
+#hotCraft .muted{font-size:12px;color:#c2b6a2}
+
+.cool{margin-top:22px}.cool h2{font-size:23px}.cool .row{flex-wrap:wrap;gap:7px}
+.cdgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cdgrid>div{background:#181717;border:1px solid #4e412f;border-radius:9px;padding:14px}
+.cdgrid button{padding:9px 0;border:none;background:none;text-align:left;font-size:16px;font-weight:600}
+.cdgrid button:hover{text-decoration:underline}
+.cdgrid .net{font-size:21px;font-weight:bold;display:block;margin:5px 0}
+.cool summary{cursor:pointer;color:#f0cc80;font-size:14px;margin:12px 0 4px}
+.cool details .row{font-size:13px;padding:6px 0;border-top:1px solid #423729}
+#otherCD{margin:16px 0}#otherCD>summary{font-weight:600;font-size:15px}
+@media(max-width:920px){.cdgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.cdgrid{grid-template-columns:1fr}.cool{padding:14px}}
+#hotCraft #craftToggle{padding:5px 10px;border:1px solid #806232;border-radius:6px;color:#ffdc85;font-size:13px}
+#hotCraft #craftToggle:hover{background:#49351c;text-decoration:none}
+#craftPanel{padding-top:8px}
+#bets{display:block;margin-top:22px;background:linear-gradient(125deg,#242018,#151616 55%);padding:22px;border-radius:13px;border:1px solid #58432a;border-top:2px solid #efbc49}
+#bets .row{flex-wrap:wrap}#bets h2{font-weight:bold;letter-spacing:2px}#bets p{color:#cdc3b2;line-height:1.5;font-size:14px;margin:8px 0}
+#bets summary{color:#ebc882;cursor:pointer;margin-top:13px;font-size:14px}
+.betcard{margin:15px 0;border:1px solid #54412d;border-radius:10px;padding:14px;background:#181818}
+.betcard button{padding:0;background:none;border:0;font-weight:bold;text-align:left}
+.betcard button:hover{text-decoration:underline}
+.betflow{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;margin:14px 0 6px}
+.betflow>div{background:#26231e;padding:13px;border-radius:7px;line-height:1.6}
+.betflow small,.betcard small{display:block}
+.betflow strong{color:#6be3b6;font-size:21px}
+.betflow b{font-size:14px}
+#bets .proof{padding:6px 0;border-bottom:1px solid #473a28;font-size:14px}
+@media(max-width:810px){.betflow{grid-template-columns:1fr}#bets{padding:14px}.betcard{padding:10px}}
+
+.certainty{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px;--tone:#efbb67}
+.certainty.Medium{--tone:#88c4f8}.certainty.High{--tone:#6be3b6}
+.certainty b{color:var(--tone)}.certainty meter{width:102px;height:12px}
+.certainty meter::-webkit-meter-bar{background:#49413b;border:0}
+.certainty meter::-webkit-meter-optimum-value{background:var(--tone)}
+.certainty meter::-moz-meter-bar{background:var(--tone)}
+
+body{position:relative;isolation:isolate}
+body{--gold-width:clamp(180px,calc(50vw - 558px),480px)}
+body::before,body::after{content:"";position:fixed;bottom:-6px;width:var(--gold-width);aspect-ratio:2;pointer-events:none;z-index:-1;background:url("treasure.png") left top/100% 200% no-repeat;filter:drop-shadow(0 0 28px #eb96001c);opacity:.76}
+body::before{left:-10px}
+body::after{right:-10px;background-position:left bottom;transform-origin:center bottom;transform:translateY(-3.2%) scaleY(1.085)}
+@media(max-width:1470px){body{--gold-width:min(40vw,420px);padding-bottom:min(20vw,210px)}body::before,body::after{position:absolute;bottom:0}body::before{left:0}body::after{right:0}}
+
+.druid{position:fixed;z-index:-2;pointer-events:none;left:0;width:min(440px,calc(50vw - 604px),46vh);bottom:clamp(28px,calc(7vw - 72px),66px);filter:drop-shadow(0 0 22px #526cd022);opacity:.94}
+.druid img{display:block;width:100%;height:auto;border-radius:0}
+@media(max-width:1470px){
+body{padding-bottom:min(42vw,438px)}
+.druid{position:absolute;width:min(34vw,350px);bottom:min(6vw,64px);left:2vw}
+}
+.nameTag{position:absolute;top:64%;right:8%;width:44%;transform:rotate(8deg) scale(.6);filter:drop-shadow(1px 3px 2px #100c2999)}
+.druid picture{display:block}
+@media(max-width:1470px){.druid{bottom:min(9vw,96px)}body{padding-bottom:calc(min(47vw,478px) + 76px)}}
+@media(min-width:1471px){.druid{bottom:clamp(28px,calc(13vw - 181px),83px)}}
+
+.theramore{position:fixed;right:0;bottom:calc(clamp(24px,calc(6.5vw - 72.54px),63px) - 6px);width:calc(var(--gold-width) - 10px);height:auto;border-radius:0;pointer-events:none;z-index:-2;mask-image:linear-gradient(to top,transparent,#000 7%);filter:brightness(.91) saturate(.88)}
+@media(max-width:1470px){.theramore{position:absolute;bottom:min(5.2vw,55px);width:var(--gold-width)}}
+
+@media(max-width:550px){.amal-says{font-size:12px;padding:5px 7px}}
+
+
+.amal-says{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;text-align:center;background:#ffedbc;color:#372012;border:2px solid #82451b;border-radius:18px;padding:7px 11px;margin-bottom:12px;font:bold 15px/1.2 Georgia,serif;box-shadow:0 3px 9px #0006}
+.amal-says:after{content:"";position:absolute;right:25%;bottom:-10px;border:6px solid transparent;border-top:10px solid #ffedbc;border-bottom:0;transform:skewX(20deg)}
+@media(min-width:1471px) and (min-height:720px){
+
+.amal-says{font-size:clamp(12px,calc(2vw - 18px),16px)}
+}
+
+.dashboard-tabs{display:flex;gap:4px;margin:22px 0 18px;padding:5px;border:1px solid #58432a;border-radius:12px;background:#141312}
+.dashboard-tabs button{flex:1 1 auto;justify-content:center;text-align:center;line-height:1.25;min-height:44px;font-size:15px;font-weight:600;color:#d7c9b1;padding:9px;background:transparent;border:1px solid transparent}
+.dashboard-tabs button:hover{background:#2d261c;color:#fff2cc}
+.dashboard-tabs [aria-selected=true]{border-color:#e4ad47;background:linear-gradient(115deg,#543815,#352715);color:#ffdf81;box-shadow:inset 0 -2px #e4ad47}
+.dashboard-tabs button:focus-visible,.dashboard-panel:focus-visible{outline:2px solid #ffe6a0;outline-offset:2px}
+.dashboard-panel[hidden],#remove[hidden]{display:none}
+.dashboard-panel>:first-child{margin-top:0!important}
+@media(max-width:800px){.dashboard-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.dashboard-tabs button{grid-column:span 2;font-size:13px;padding:6px 2px;min-width:0;overflow-wrap:anywhere}}
+
+@media(max-width:800px){
+ body{padding-bottom:0}
+ body::before,body::after,.druid,.theramore{display:none}
+}
+#golden h2{color:#ffda61}#goldForm{display:grid;grid-template-columns:2fr .7fr 1fr 1.2fr auto;gap:12px;align-items:end}
+#goldForm label{position:relative;min-width:0;color:#dec695;font-size:14px}
+#goldForm input,#goldForm select,#goldForm>button{display:block;width:100%;height:44px;margin:6px 0 0;padding:8px;background:#211f1c;border:1px solid #655032;color:#fff6df;border-radius:7px;font:inherit}
+#goldForm>button{background:#ffbf40;color:#241705;font-weight:bold}
+#goldHits{position:absolute;top:100%;z-index:5;width:100%;max-height:240px;overflow:auto;background:#171616}
+#goldHits button{width:100%;text-align:left}
+#goldMode{display:flex;gap:5px;margin-top:14px}#goldMode button{justify-content:center;min-width:90px}#goldMode .on{color:#ffdf80;border-color:#efba53;background:#433018}#goldReport{margin:22px 0}#golden summary{cursor:pointer;color:#ffda85}
+#golden .pick{padding:16px;border-top:1px solid #51412f;display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+#golden .best{border:1px solid #986d28;background:linear-gradient(110deg,#392b16,#1f1c18);border-radius:10px}
+#golden .pick strong{display:block;font-size:18px;margin:5px 0;color:#ffe092}#golden .pick small{display:block}
+@media(max-width:960px){#goldForm{grid-template-columns:1fr 1fr}#goldForm label:first-child,#goldForm>button,#golden .pick>div:first-child{grid-column:1/-1}#golden .pick{grid-template-columns:1fr 1fr;padding:12px}#golden .pick strong{font-size:16px}.dashboard-tabs{flex-wrap:wrap}}
+#bench h2,#bench summary strong{color:#ffdc82}
+#bench .tools{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px;margin:18px 0 10px}
+#bench .tools>*{background:#231f1b;border:1px solid #73562f;border-radius:7px;padding:11px;color:#fff3d9;font:inherit;min-width:0;width:100%;margin:0}
+#benchRows{margin:14px 0}
+#bench details{border-top:1px solid #494035}
+#bench summary{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;align-items:center;cursor:pointer;padding:14px 6px}
+#bench summary:hover,#bench details[open]{background:#ffffff06}
+#bench summary>span:not(:first-child){text-align:right}
+#bench summary small{display:block;margin-top:4px}
+#bench .recipeName{display:flex;align-items:center;gap:9px}
+#bench .recipeName:before{content:'▸';color:#efba53}
+#bench details[open] .recipeName:before{content:'▾'}
+#bench .breakdown{padding:4px 16px 18px}
+#bench .breakdown .row{padding:7px 0;border-top:1px solid #39342b}
+#bench .breakdown small{display:block}
+@media(max-width:1100px){.dashboard-tabs{flex-wrap:wrap}}
+@media(max-width:800px){.dashboard-tabs button:last-child{grid-column:1/-1}#bench .tools{grid-template-columns:1fr 1fr}#recipeQuery{grid-row:1;grid-column:1/-1}#bench summary{grid-template-columns:1fr 1fr 1fr;font-size:13px}#bench .recipeName{grid-column:1/-1}#bench summary>span:nth-child(2){text-align:left}#bench .breakdown{padding:0 4px 12px}}
+#raidShop h2{color:#ffda61}#raidRoles{display:flex;gap:6px;flex-wrap:wrap}#raidRoles .on{color:#ffdb76;border-color:#dfaf42}
+.raidTotals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.raidTotals div{background:linear-gradient(105deg,#342816,#211e19);border:1px solid #67502a;border-radius:9px;padding:16px;color:#dfd4bd}
+.raidTotals strong{display:block;font:26px Georgia;color:#ffdc78;margin-top:6px}
+.raidLine{display:grid;grid-template-columns:2fr 1fr 74px 1fr;gap:12px;align-items:center;text-align:right;padding:10px 0;border-bottom:1px solid #40392d}
+.raidLine>:first-child{text-align:left}.raidLine button{background:none;border:0;padding:0;overflow-wrap:anywhere}.raidLine button:hover{color:#ffda61}.raidLine button small{display:block;color:#ffda61}
+.raidLine input{margin:0;padding:8px;width:100%;text-align:right}
+@media(max-width:800px){.dashboard-tabs button:nth-last-child(-n+2){grid-column:span 3}#raidShop{padding:12px}#raidShop .row{flex-wrap:wrap}.raidTotals div{padding:10px}.raidTotals strong{font-size:18px}.raidLine{grid-template-columns:minmax(0,1.6fr) 1fr 48px 1fr;gap:5px;font-size:12px}.raidLine button{font-size:12px;gap:4px}.raidLine img{width:22px}.raidLine input{padding:6px 2px;font-size:16px}#raidRoles button{padding:8px;font-size:13px}}
+#nightMode{display:flex;gap:6px;margin-top:16px}#nightMode button{justify-content:center;flex:1;max-width:180px}#nightMode [aria-pressed=true]{background:#493416;color:#ffdc78;border-color:#efba53}#raidShop .raidPrefs{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;align-items:end}.raidPrefs label{flex:1 1 150px;color:#ebcf93;font-size:14px}.raidPrefs select,.raidPrefs input{display:block;width:100%;margin:6px 0 0;padding:10px;background:#211f1c;color:#fff4da;border:1px solid #70532e;border-radius:7px;font:inherit;height:43px}#budgetMode{display:flex;gap:6px;margin-top:16px}#budgetMode [aria-pressed=true]{background:#493416;color:#ffdc78;border-color:#efba53}#raidShop .row{flex-wrap:wrap}#rAdvice{display:block;line-height:1.5}#rFlask{max-width:100%}#raidShop .raidLine .extra{color:#ffdc78}#goldReport .buyAlert{color:#ff7777;font-size:clamp(22px,2vw,30px);line-height:1.3;font-weight:750;margin:18px 0 10px}#goldReport .buyWindows summary{padding:12px 0;font-weight:600}</style>
+<img class="theramore" src="theramore.png" alt="A Horde sky elf rogue sneaks aboard a boat at Theramore.">
+<div class="druid"><span class="amal-says">Did you loot the boss?</span><picture><source media="(max-width:520px)" srcset="grumpy360.png"><img alt="" src="grumpy800.png" width="800" height="849"></picture><svg class="nameTag" viewBox="0 0 180 114" role="img" aria-label="Hello, my name is Amal"><title>Hello, my name is Amal</title>
+<rect x="2" y="2" width="176" height="110" rx="10" fill="#d42736" stroke="#fffaf0" stroke-width="3"/>
+<path fill="#fffdf5" d="M4 49H176V100H4Z"/>
+<g fill="white" font-family="Arial,sans-serif" text-anchor="middle"><text x="92" y="30" font-size="30" font-weight="900" letter-spacing="4">HELLO</text><text x="90" y="45" font-size="16" font-weight="bold">my name is</text></g>
+<g fill="none" stroke="#16234b" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-4 90 75)">
+<path d="M32 92Q44 68 61 54Q59 73 62 91M32 81Q49 76 69 75M70 90L77 70L72 85Q87 62 87 73L83 86Q101 61 98 77Q90 98 106 82M123 75C120 62 98 90 109 90Q115 90 126 72Q116 97 134 82M134 82Q153 62 146 57C139 54 125 105 151 85"/>
+</g></svg></div><main><header><div class="brand"><button class="mascot" aria-label="Celebrate with the SHFT undead paladin" title="Super Happy Fun Time!"><img src="happy.png?v=3" alt=""></button><div><div class="guild">Super Happy Fun Time</div><h1>$HFT <span>Goblin Dashboard</span></h1></div></div><section><div class="market"><small>WoW Forever</small><br><b>US PvE · Horde</b></div><button id=refresh>↻ Refresh</button></section></header>
+<div class="dashboard-tabs" role="tablist" aria-label="Dashboard"><button role="tab" id="tab-watchlist" aria-controls="panel-watchlist" aria-selected="true" tabindex="0">Watchlist</button><button role="tab" id="tab-professions" aria-controls="panel-professions" aria-selected="false" tabindex="-1">Profession Materials</button><button role="tab" id="tab-cooldowns" aria-controls="panel-cooldowns" aria-selected="false" tabindex="-1">Crafting Cooldowns</button><button role="tab" id="tab-picks" aria-controls="panel-picks" aria-selected="false" tabindex="-1">JG’s Get Cash Now Picks</button><button role="tab" id="tab-bets" aria-controls="panel-bets" aria-selected="false" tabindex="-1">BET$</button><button role="tab" id="tab-golden-hour" aria-controls="panel-golden-hour" aria-selected="false" tabindex="-1">Golden Hour</button><button role="tab" id="tab-crafters" aria-controls="panel-crafters" aria-selected="false" tabindex="-1">Mats to Riches</button><button role="tab" id="tab-raid" aria-controls="panel-raid" aria-selected="false" tabindex="-1">Pay to $lay</button></div>
+<div class="dashboard-panel" role="tabpanel" tabindex="0" id="panel-watchlist" aria-labelledby="tab-watchlist"><div class=layout><aside><div class=row>Watchlist <small>24h change</small></div><input id=query placeholder="Name, item ID or category" aria-label="Find items"><section style="gap:5px;margin-bottom:9px"><button onclick="browse('food')" style="width:auto;border-color:#805829">Food</button><button onclick="browse('alchemy')" style="width:auto;border-color:#805829">Alchemy</button><button onclick="browse('raid')" style="width:auto;border-color:#805829">All raid</button></section><small id=count></small><div id=results></div><div id=list></div><button id="clearWatch" style="justify-content:center;margin-top:12px;border-color:#76552e;color:#ffdc85">Clear Watchlist</button></aside>
+<article><div class=row><section id=titlebar></section><section id=ranges></section></div><div id=price></div><small id=statusline></small><canvas id=chart aria-label="Unit price history"></canvas><div id=tip></div><div id=stats class=row></div></article></div>
+
+</div>
+<div class="dashboard-panel" role="tabpanel" tabindex="0" id="panel-professions" aria-labelledby="tab-professions" hidden><article class="crafting"><div class="row"><h2 style="font-size:22px">Profession materials</h2><small>Current buyout vs. 7-day average</small></div>
+<div id="craftTabs" class="crafttabs" role="tablist" aria-label="Crafting professions"></div>
+
+<div id="hotCraft"></div>
+<div id="materials" role="tabpanel"></div>
+<small id="craftInfo" style="display:block;margin-top:12px"></small>
+<small>7D avg uses hourly lowest buyouts from the past seven days, skipping missing prices. Select a material to track it and open its chart.</small></article>
+</div>
+<div class="dashboard-panel" role="tabpanel" tabindex="0" id="panel-cooldowns" aria-labelledby="tab-cooldowns" hidden><article class="cool">
+<div class="row"><h2>Crafting cooldowns</h2></div>
+<p><small>Estimated net per use · 24h auction averages only · 5% auction cut</small></p>
+<div id="featuredCD" class="cdgrid"></div>
+<details id="otherCD"><summary>Compare 12 more Alchemy transmutes</summary><p><small>Arcanite, Legionite and the 23h transmutes share a cooldown. Legionite’s recipe source is unconfirmed.</small></p><div class="cdgrid" id="alchemyCD"></div></details>
+<small id="cdStamp"></small><br><small>Expand a calculation for ingredient prices. Reusable tools, bonus yields and relisting costs are excluded.</small>
+</article></div>
+<div class="dashboard-panel" role="tabpanel" tabindex="0" id="panel-picks" aria-labelledby="tab-picks" hidden><div class="row" style="margin-top:24px"><h2 style="font-size:21px">JG's GET CASH NOW PICKS</h2><small>Top 20% by sales · 1,000+ units / 24h</small></div><div class="hotgrid">
+<article><div class="row"><h2>↓ HOT BUYS</h2><small>Below 24h median</small></div><div id="buy"></div></article>
+<article><div class="row"><h2>↑ HOT SELLS</h2><small>Above 24h median</small></div><div id="sell"></div></article>
+</div>
+<small id="marketTime"></small>
+<details><summary style="cursor:pointer;color:#efca81;margin-top:8px">How items are ranked</summary><small>Only the top 20% of non-quest endgame items by estimated units sold in the last 24 hours qualify. Across US PvE Horde, we rank the biggest percentage discounts and premiums against each item’s median hourly lowest buyout over 24 hours. Requires a median of at least 10 silver, 18 hourly prices, 5 active listings and 1,000 estimated units sold in 24 hours. The previous hourly price must show at least half the current move in the same direction. Prices are asking prices. A premium does not guarantee a sale. Select any row to add it to your watchlist and open its chart.</small></details>
+</div>
+<div class="dashboard-panel" role="tabpanel" tabindex="0" id="panel-bets" aria-labelledby="tab-bets" hidden><section id="bets" aria-label="Weekly trading plans">
+<div class="row"><h2>BET$</h2><b>100g budget · Central time</b></div>
+<p>Weekly buy and sell windows for high-volume items. Ranked by estimated daily gold turnover.</p>
+<small id="betStatus" role="status">Checking the market…</small>
+<div id="betPlans"></div>
+<details><summary>How BET$ works</summary>
+<p>We scan the top 20 non-quest items by estimated units sold in 24 hours × median hourly lowest buyout, with at least 1,000 units sold and 18 hourly prices. The buy window must be at or below the preceding week’s typical price in both training weeks.</p>
+<p>We compare two-hour Central time windows over three completed weekly cycles. For each buy window, we look for a sale on each of the next three days with at least 3% after fees in both training weeks. We favor consistent returns and multiple exits. The selected plan must also have made money in the third week at every selected exit.</p>
+<p><b>Confidence measures historical support, not the probability of profit.</b> We compare the same buy and sell windows in up to 16 weeks with complete price observations. Scans retain up to 120 days of hourly history on this browser when storage is available. Gaps are skipped. The latest matching week weighs 1, four weeks earlier weighs 0.5 and eight weeks earlier weighs 0.25.</p>
+<p>After fees, losing weeks score zero. Winning weeks earn 75% credit plus up to 25% more for returns up to 5%. The weighted average is multiplied by weeks ÷ (weeks + 5) to limit confidence in short histories. Below 50 is Low, 50–69 Medium, and 70+ High. The latest three cycles determine eligibility, with the newer training week weighted more when choosing exits. Older weeks affect confidence only.</p>
+<p>Targets apply the median historical price ratios to the latest seven-day median. Buy only at or below the entry target. The 100g model caps units at 10% of daily sales and each exit at 10% of typical sales in that window. Unused gold stays unspent. Estimated profit assumes all units sell at target, less 5% auction fees. No relisting costs included.</p>
+<p>These are recurring weekday plans, not live orders. The first three weeks help select or check the pattern. They are limited evidence. Hourly listings and estimated sales cannot guarantee available supply or buyers. Source: TK.GG US PvE Horde.</p>
+</details>
+</section>
+</div><div class="dashboard-panel" role="tabpanel" tabindex="0" id="panel-golden-hour" aria-labelledby="tab-golden-hour" hidden>
+<article id="golden"><div class="row"><h2>Golden Hour</h2><small>US PvE Horde · Central time</small></div>
+<div id="goldMode" role="group" aria-label="Trading direction"><button aria-pressed="true" class="on">Sell</button><button aria-pressed="false">Buy</button></div><p id="goldIntro">Find a posting window for an item you already own.</p>
+<form id="goldForm"><label>Item<input id="goldQuery" required autocomplete="off" placeholder="Name or item ID"><div id="goldHits"></div></label>
+<label>Quantity<input id="goldQty" type="number" min="1" max="999999" required value="1"></label>
+<label><span id="goldWhen">Post within</span><select id="goldRange"><option value="24">24 hours</option><option value="48">48 hours</option><option value="72" selected>72 hours</option><option value="168">7 days</option></select></label>
+<label>Strategy<select id="goldStyle"><option>Balanced</option><option>Quick sale</option><option>Highest price</option></select></label>
+<button>Find my window</button></form>
+<div id="goldReport" aria-live="polite"></div>
+<details><summary>How Golden Hour works</summary><p>Buy mode compares historical two-hour buyouts without a seller fee. Lowest price favors the cheapest window. Balanced favors low prices with consistent history. Quick buy gives earlier windows more weight. Estimates assume the full quantity is available at the lowest unit price.</p><p>We compare each upcoming hour and the following hour with matching Central time slots in up to 16 past weeks. Both hours need prices in at least two weeks. Each older week gets 85% of the previous week’s weight. We use the weighted median of two-hour average lowest buyouts and estimated units sold.</p>
+<p>In Sell mode, Balanced weighs price rank 55% and volume rank 45%. Quick sale favors earlier windows and volume. Highest price ranks by price alone. We discount inconsistent or sparse evidence. Confidence reflects repeat weeks and price stability, not a probability of selling.</p>
+<p>Quantity scales proceeds and is compared with historical market volume. Estimates assume all units sell at the indicated asking price after a 5% cut. Deposits, undercuts and relisting costs are excluded.</p></details></article></div><div class="dashboard-panel" role="tabpanel" tabindex="0" id="panel-crafters" aria-labelledby="tab-crafters" hidden>
+<article id="bench"><div class="row"><h2>Mats to Riches</h2><small>Skill 250+ · No cooldowns · 5% auction cut</small></div>
+<div class="tools"><select id="jobFilter" aria-label="Profession"><option value="">All professions</option></select><input type="search" id="recipeQuery" aria-label="Search crafts" placeholder="Search by recipe, item or ID"><select id="recipeSort" aria-label="Sort results"><option>Highest profit</option><option>Most sold</option><option>Name A–Z</option></select></div>
+<small id="benchCount" role="status"></small><div id="benchRows"></div>
+<small>Estimates per craft use 24h average lowest buyouts and eligible vendor prices first. Vendor stock may be limited. Sales are estimated market-wide. Missing prices are never treated as free.</small></article></div><div class="dashboard-panel" role="tabpanel" tabindex="0" id="panel-raid" aria-labelledby="tab-raid" hidden><article id="raidShop">
+<div class="row"><h2>Pay to $lay</h2><small id="raidStamp"></small></div>
+<div class="raidPrefs"><label>Class<select id="rClass"></select></label><label>Specialization<select id="rSpec"></select></label><label>Raid<select id="rRaid"></select></label><label>Expected wipes<input type="number" min="0" max="99" id="rWipe"></label></div>
+<div class="row"><div id="nightMode" role="group" aria-label="Raid night"><button>Relaxed</button><button>Progression</button></div><div id="budgetMode" role="group" aria-label="Shopping preference"><button>Budget</button><button>BiS</button></div></div>
+<p id="nightInfo"></p><small id="rAdvice"></small>
+<div class="row raidPrefs"><label id="shockBuff" hidden>Weapon buff<select id="shockChoice"><option value="0">Auto · Spell damage</option><option value="20750">Wizard Oil</option><option value="20746">Lesser Wizard Oil</option><option value="20747">Lesser Mana Oil</option><option value="12404">Dense Sharpening Stone · Sharp</option><option value="12643">Dense Weightstone · Blunt</option></select></label><label>Flask choice<select id="rFlask"></select></label><button id="raidReset">Reset quantities</button></div>
+<details><summary style="cursor:pointer;color:#ffda61">How the presets work</summary><p>Relaxed starts at zero wipes, Progression at ten. Adjust the count for your group. Allow two of each selected elixir plus one per wipe, eight food buffs, four applications per selected weapon buff and one flask. Food uses the cheapest listed equivalent. Allow one role potion or tea per pull except where fire protection replaces potions.</p><p>Set quantities to zero to skip items. Healing potions and Dark Runes are optional. Weapon buffs are assumed to persist. BiS is a suggested performance preset, not a gear simulation. Your class, spec, raid, wipes and shopping preference are saved on this device.</p></details><div class="raidTotals"><div>Without flask<strong id="raidWithout"></strong></div><div>With flask<strong id="raidWith"></strong></div></div>
+<div class="raidLine"><small>Consumable</small><small>Unit price</small><small>Qty</small><small>Subtotal</small></div><div id="raidLines"></div>
+<p><small>Estimated at the lowest listed unit buyout. Stack prices and availability may vary. Incomplete totals include priced items only. Select an item to track its price.</small></p>
+<small>Suggested quantities adapted from <a href="https://umbralmarket.com/forever/raid-consumables?region=us&amp;house=horde" target="_blank" rel="noopener">Umbral Market</a>. Melee and tank presets assume a warrior with one sharpened weapon.</small></article></div><footer class=row><div>Lowest listed buyout per unit · Gold (g), silver (s), copper (c) · Local time<br>Hourly snapshots from <a href="https://auctionhouse.tk.gg/data/">Auction House by TK.GG</a> and Blizzard Battle.net. Watchlist saved on this device. Item icons via Blizzard and Wowhead. Recipe index via <a href="https://senseos.gg/wiki/wow-forever/professions/cooking/">SenseOS</a>. Some items may have no listings.</div><button id=remove>Remove from watchlist</button></footer>
+</main>
+<script src=bets.js></script><script src=icons.js></script><script src="crafts.js"></script><script src=raid.js></script><script src=data.js></script><script>
+const $=id=>document.getElementById(id),names=new Map(catalog),hour=3600000,defaults=[13468,12363,13467,14047,10620,16204,13463],data={...seed},base='https://auctionhouse.tk.gg/api/m/us-2-114/item/'
+let ids=JSON.parse(localStorage.foreverWatch||'null')||defaults.slice(),id=ids[0],days=7,failed=new Set(),pending=new Set()
+
+
+for(let k of ids){
+if(localStorage['ah'+k])data[k]=JSON.parse(localStorage['ah'+k])
+
+}
+
+
+
+function money(p){if(!p)return '—';p=Math.round(p);return [p>=10000?Math.floor(p/10000)+'g':'',p>=100?Math.floor(p/100)%100+'s':'',p%100+'c'].filter(Boolean).join(' ')}
+function change(a,b){let v=(b/a-1)*100;return a&&b?'<em class="'+(v<0?'down':'')+'">'+(v>0?'+':'')+v.toFixed(1)+'%</em>':'—'}
+
+icons[2460]='inv_potion_12'
+for(let [key,n] of Object.entries(labels))names.set(+key,n)
+function icon(k){
+let token=icons[k],url=defaults.includes(k)?k+'.jpg':!token?'https://forever-ah.com/v1/items/'+k+'/icon':/^\d+$/.test(token)?'https://render.worldofwarcraft.com/forever-us/icons/56/'+token+'.jpg':'https://wow.zamimg.com/images/wow/icons/medium/'+token+'.jpg'
+return '<img class="itempic" loading="lazy" width="36" height="36" alt="" data-id="'+k+'" src="'+url+'">'
+}
+document.addEventListener('error',ev=>{
+let el=ev.target,k=el.dataset?.id
+if(!k)return
+if(!el.dataset.retry&&!el.src.includes('forever-ah.com')){
+el.dataset.retry='1';el.src='https://forever-ah.com/v1/items/'+k+'/icon'
+}else{
+let tile=document.createElement('strong');tile.className='itempic';tile.textContent=names.get(+k)?.split(' ').slice(0,2).map(w=>w[0]).join('')||'?';el.replaceWith(tile)
+}
+},true)
+
+function safe(k){return (names.get(k)||String(k)).replaceAll('&','&amp;').replaceAll('<','&lt;')}
+function selectItem(k){id=k;if(!ids.includes(k))ids.unshift(k);localStorage.foreverWatch=JSON.stringify(ids);$('query').value='';$('count').textContent='';$('results').innerHTML='';render();if(!data[k])loadItem(k)}
+
+for(let [k,[n]] of Object.entries(raid))if(!names.has(+k))names.set(+k,n)
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/[^a-z0-9]/g,'').replaceAll('chimerok','chimaerok').replaceAll('omelet','omlet').replaceAll('omlette','omlet')}
+function matches(q){
+let terms=q.split(/\s+/).map(norm).filter(Boolean),key=norm(q),out=[]
+if(!key)return out
+for(let [k,n] of names){
+let r=raid[k];if(key=='raid'&&!r)continue;if(key=='food'&&!r?.[1].startsWith('Food'))continue;let name=norm(n),tag=r?r[1]:''
+let tags=norm(tag+' '+(/potion|flask|elixir|alchemy/i.test(tag)?'alchemy':'')+' '+(r?'raid consumable':''))
+let alt=r?norm(r[0]):''
+if(String(k)==key||terms.every(t=>name.includes(t)||alt.includes(t)||tags.includes(t)))out.push([k,String(k)==key||name==key?0:r?1:/^Recipe:/.test(n)?3:2])
+}
+return out.sort((a,b)=>a[1]-b[1]||names.get(a[0]).localeCompare(names.get(b[0]))).map(a=>a[0])
+}
+function browse(q){$('query').value=q;search()}
+function search(){
+let q=$('query').value.trim(),hits=q?matches(q):[]
+$('count').textContent=q?hits.length+' matches · Select to track':''
+$('results').innerHTML=hits.map(k=>'<button onclick="selectItem('+k+')">'+icon(k)+safe(k)+'<small>#'+k+'</small></button>').join('')
+$('results').scrollTop=0
+}
+$('query').oninput=search
+
+function endgame({name:n,cls,sub,lvl,id}){
+if(/\bquest\b/i.test(cls)||/\bquest\b/i.test(sub)||/ E'ko$/i.test(n))return false
+if(!n||/^(Recipe|Pattern|Plans|Schematic|Formula|Design|Manual|Waylaid Crate):/i.test(n))return false
+if(sub==='Holiday'||/winter veil|winter's veil|hallow's end|harvest festival|lunar festival|midsummer fire|love is in the air|noblegarden|seasonal fish|holiday spices|holiday spirits|gingerbread cookie|eggnog|winter squid|summer bass|small egg$|winter reveler|snowball$|preserved holly/i.test(n))return true
+if(/^(Elemental (Fire|Earth|Water|Air)|Firebloom|Grave Moss|Fadeleaf|Goldthorn|Wild Steelbloom|Swiftthistle|Ghost Mushroom|Blindweed|Purple Lotus|Stranglekelp|Free Action Potion|Swiftness Potion|Restorative Potion|Living Action Potion|Goblin Sapper Charge|Dense Dynamite|Thorium Grenade|Dragonbreath Chili|Grilled Squid|Nightfin Soup|Sagefish Delight|Smoked Desert Dumplings|Hot Smoked Bass|Runn Tum Tuber Surprise|Cookie's Feast|Dirge's Kickin' Chimaerok Chops|Dark Rune|Demonic Rune|Mighty Rage Potion|Frost Oil|Shadow Oil|Winterfall Firewater|Juju .+|Greater .+ Protection Potion)$/i.test(n))return true
+if(cls==='Trade Goods')return lvl>=45&&!/ Dye$|Vial$|Knife$/.test(n)
+if(cls!=='Consumable')return false
+if(sub==='Flasks'||/^(Brilliant |Blessed |Dense |Elemental |Powerful )?(Wizard Oil|Mana Oil|Sharpening Stone|Weightstone|Anti-Venom)$/.test(n))return true
+if(lvl<45||!lvl||/^(Minor |Lesser |Draught of |Scroll:)/.test(n))return false
+if(sub==='Food & Drink')return id>=240000||/Mightfish|Sunscale Salmon|Wolf Steak|Spider Sausage|Monster Omelet|Clamlette Surprise|Clam Chowder|Lobster Stew|Baked Salmon/.test(n)
+return ['Potions','Elixirs','Bandages'].includes(sub)||sub==='Scrolls'&&/ IV$|Imbue |Greater /.test(n)
+}
+function rankMarket({items,f,t}){
+let rows=[],ask=f.indexOf('ask'),vol=f.indexOf('vol24'),list=f.indexOf('listings')
+const pool=items.filter(endgame)
+const leaders=pool.filter(i=>i.o?.[vol]>=1000).sort((a,b)=>b.o[vol]-a.o[vol]||a.id-b.id).slice(0,Math.floor(pool.length/5))
+for(let i of leaders){
+let a=i.o?.[ask],v=i.o?.[vol],s=(i.s||[]).slice(-24).filter(p=>p>0).sort((x,y)=>x-y)
+if(!(a>0&&i.o[list]>=5&&s.length>=18&&Number.isSafeInteger(i.id))||/^Item \d+$/.test(i.name))continue
+let m=(s[Math.floor(s.length/2)]+s[Math.floor((s.length-1)/2)])/2
+let prev=i.s.at(-2)
+if(m<1000||!prev||(prev-m)*(a-m)<=0||Math.abs(prev-m)<Math.abs(a-m)*.5)continue
+rows.push({k:i.id,a,m,v,d:(a-m)/m})
+}
+return {t,buy:rows.filter(r=>r.d<0).sort((a,b)=>a.d-b.d||b.v-a.v).slice(0,5),sell:rows.filter(r=>r.d>0).sort((a,b)=>b.d-a.d||b.v-a.v).slice(0,5)}
+}
+let market={"t":1797903152000,"buy":[{"k":15408,"a":800,"m":1125,"v":5229,"d":-0.28888888888888886},{"k":4625,"a":943,"m":1066,"v":8531,"d":-0.11538461538461539},{"k":11176,"a":2436,"m":2578.5,"v":11195,"d":-0.055264688772542175},{"k":250069,"a":1328,"m":1398.5,"v":8022,"d":-0.05041115480872363},{"k":248825,"a":1925,"m":2018.5,"v":14950,"d":-0.04632152588555858}],"sell":[{"k":16204,"a":2312,"m":1569.5,"v":11131,"d":0.4730805989168525},{"k":7067,"a":7044,"m":6566.5,"v":5305,"d":0.07271758166450926},{"k":8846,"a":3600,"m":3400,"v":21908,"d":0.058823529411764705},{"k":248821,"a":17099,"m":16238.5,"v":6111,"d":0.05299134772300397},{"k":11370,"a":7000,"m":6817,"v":10008,"d":0.026844653073199356}]}
+try{let saved=JSON.parse(localStorage.volumeMarketV3);if(saved?.t>market.t)market=saved}catch{}
+function showMarket(note=''){
+for(let side of ['buy','sell']){
+$(side).innerHTML=market[side].map(({k,a,m,v,d},i)=>'<button onclick="openHot('+k+')"><b>'+(i+1)+'</b>'+icon(k)+'<div>'+safe(k)+'<small>Median '+money(m)+' · ~'+v.toLocaleString()+' sold</small></div><span>'+money(a)+'<small><em>'+(d>0?'+':'')+(d*100).toFixed(1)+'%</em></small></span></button>').join('')||'<small>No qualifying items in this snapshot.</small>'
+}
+$('marketTime').textContent=note+'US PvE Horde · Endgame · Market snapshot '+new Date(market.t).toLocaleString()
+}
+function openHot(k){
+showDashboard(0,true)
+selectItem(k)
+document.getElementById('tab-watchlist').focus({preventScroll:true})
+document.querySelector(window.innerWidth<=800?'.layout article':'.dashboard-tabs').scrollIntoView({block:'start'})
+}
+showMarket('Saved · ')
+
+const mats={"Alchemy":[13463,8846,13465,13466,13464,13468,8838,8845,13467,8839,13423,248822,12363],"Blacksmithing":[12359,12360,251291,12655,274030,11371,12644,7910,12361,251290,12810,7076],"Enchanting":[14344,16204,16203,20725,14343,7080,7082,11176,16202,7078,12808,274030],"Engineering":[15994,12359,15992,8170,14047,16006,18631,10558,10561,11371,12810,16000],"Leatherworking":[8170,15407,248825,274030,12810,15408,7080,8172,12803,14227,249427,249429],"Tailoring":[14048,14342,14227,274030,12810,14256,7078,7080,7076,12803,14343,13926],"Cooking":[3404,3712,3730,5471,7974,8146,9061,12184,12202,12203,12223,13465,13759,13760,13888,13889,13893,18255,249796],"First Aid":[14047,7080,8170,13464,14530,19441]},professions=Object.keys(mats)
+
+function weekly({t,ask}){
+let end=t.at(-1),v=ask.filter((p,i)=>p>0&&t[i]>end-604800000)
+if(!end||!v.length)return null
+return [ask.at(-1),v.reduce((s,p)=>s+p,0)/v.length,end]
+}
+let materialPrices={rows:{"3404":[318,392.4191616766467,1797903152000],"3712":[266,325.08383233532936,1797903152000],"3730":[259,172.2754491017964,1797903152000],"5471":[240,249.6024096385542,1797903152000],"7076":[16498,14206.209580838324,1797903152000],"7078":[5484,4598.011976047904,1797903152000],"7080":[50000,42451.25748502994,1797903152000],"7082":[3700,4288.4011976047905,1797903152000],"7910":[5498,5588.023952095808,1797903152000],"7974":[104,95.77844311377245,1797903152000],"8146":[499,520.8802395209581,1797903152000],"8170":[533,1159.37125748503,1797903152000],"8172":[1142,1201.059880239521,1797903152000],"8838":[948,1317.8562874251497,1797903152000],"8839":[2310,3100.994011976048,1797903152000],"8845":[2582,4410.479041916167,1797903152000],"8846":[3600,4937.25748502994,1797903152000],"9061":[1147,1728.7664670658683,1797903152000],"10558":[398,546.3012048192771,1797903152000],"10561":[2498,2841.409638554217,1797903152000],"11176":[2436,2382.2335329341317,1797903152000],"11371":[68400,62366.54491017964,1797903152000],"12184":[330,355.23952095808386,1797903152000],"12202":[640,703.9640718562874,1797903152000],"12203":[365,326.1377245508982,1797903152000],"12223":[310,229.2694610778443,1797903152000],"12359":[2620,2432.2215568862275,1797903152000],"12360":[250000,260449.2634730539,1797903152000],"12361":[57998,57973.844311377245,1797903152000],"12363":[143800,123709.32335329341,1797903152000],"12644":[1799,2033.868263473054,1797903152000],"12655":[11070,11228.361445783132,1797903152000],"12803":[59098,58927.66467065868,1797903152000],"12808":[3681,4410.616766467066,1797903152000],"12810":[13717,14166.718562874252,1797903152000],"13423":[150,170.36526946107784,1797903152000],"13463":[4000,5386.101796407185,1797903152000],"13464":[1495,1628.4011976047905,1797903152000],"13465":[498,893.6467065868263,1797903152000],"13466":[1370,1673.8502994011976,1797903152000],"13467":[830,1341.059880239521,1797903152000],"13468":[101999,132052.58083832337,1797903152000],"13759":[196,157.5449101796407,1797903152000],"13760":[250,201.78443113772454,1797903152000],"13888":[598,663.2934131736527,1797903152000],"13889":[750,742.3072289156627,1797903152000],"13893":[997,3338.011976047904,1797903152000],"13926":[10795,11954.790419161676,1797903152000],"14047":[499,485.2934131736527,1797903152000],"14048":[2790,2815.74251497006,1797903152000],"14227":[8657,8232.311377245509,1797903152000],"14256":[10098,9339.688622754491,1797903152000],"14342":[422599,453976.5269461078,1797903152000],"14343":[9189,7770.419161676647,1797903152000],"14344":[23683,20508.311377245507,1797903152000],"14530":[1220,1238.5808383233532,1797903152000],"15407":[65300,80913.94610778443,1797903152000],"15408":[800,1241.3832335329341,1797903152000],"15992":[1068,1261.245508982036,1797903152000],"15994":[4823,5127.389221556886,1797903152000],"16000":[null,13948.060606060606,1797903152000],"16006":[291400,296368.31736526947,1797903152000],"16202":[11006,11473.670658682635,1797903152000],"16203":[32164,32624.8622754491,1797903152000],"16204":[2312,1531.2634730538923,1797903152000],"18255":[529,405.19161676646706,1797903152000],"18631":[46088,39944.06134969325,1797903152000],"19441":[1500,1526.1916167664672,1797903152000],"20725":[485299,472172.09580838325,1797903152000],"248822":[6061,14434.137724550897,1797903152000],"248825":[1925,2017.8562874251497,1797903152000],"249427":[177,204.99401197604791,1797903152000],"249429":[18500,17861.377245508982,1797903152000],"249796":[137,227.80281690140845,1797903152000],"251290":[302400,312012.3892215569,1797903152000],"251291":[2834,2767.4670658682635,1797903152000],"274030":[858579,806485.9461077844,1797903152000]}},prof=professions.includes(localStorage.profession)?localStorage.profession:professions[0]
+try{let cached=JSON.parse(localStorage.weeklyMats);for(let [k,r] of Object.entries(cached||{}))if(r?.[2]>(materialPrices.rows[k]?.[2]||0))materialPrices.rows[k]=r}catch{}
+let weekTarget=0,weekBusy=false
+
+function daily(feed,recipes){
+let keys=new Set(Object.values(recipes).flat().flatMap(r=>[r.product,...r.reagents.map(a=>a[0])])),out={},vol=feed.f.indexOf('vol24')
+for(let i of feed.items){
+if(!keys.has(i.id))continue
+let a=(i.s||[]).slice(-24).filter(n=>Number.isFinite(n)&&n>0)
+if(a.length)out[i.id]=[feed.t,a.reduce((s,n)=>s+n,0)/a.length,a.length,i.o[vol]]
+}
+return out
+}
+let dayPrices=craftHistory
+try{let old=JSON.parse(localStorage.craftDay1);if(old?.t>Math.max(...Object.values(dayPrices).map(a=>a[0])))dayPrices=old.rows}catch{}
+const moneyC=n=>Math.round(n)===0?'0c':money(n)
+const craftLabel=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;')
+function toggleHotCraft(){
+const panel=$('craftPanel'),button=$('craftToggle')
+panel.hidden=!panel.hidden
+button.setAttribute('aria-expanded',String(!panel.hidden))
+button.textContent=panel.hidden?'+ Expand':'− Minimize'
+localStorage.setItem('shft.collapse.'+prof,String(panel.hidden))
+}
+const cooldowns=[{"spell":17559,"product":7078,"name":"Air to Fire","reagents":[[7082,1]],"qty":1,"hours":23},{"spell":17187,"product":12360,"name":"Arcanite","reagents":[[12359,1],[12363,1]],"qty":1,"hours":47},{"spell":17566,"product":12803,"name":"Earth to Life","reagents":[[7076,1]],"qty":1,"hours":23},{"spell":17561,"product":7080,"name":"Earth to Water","reagents":[[7076,1]],"qty":1,"hours":23},{"spell":25146,"product":7068,"name":"Elemental Fire","reagents":[[7077,1]],"qty":3,"hours":0.16666666666666666},{"spell":17560,"product":7076,"name":"Fire to Earth","reagents":[[7078,1]],"qty":1,"hours":23},{"spell":11479,"product":3577,"name":"Iron to Gold","reagents":[[3575,1]],"qty":1,"hours":1},{"spell":1317279,"product":251290,"name":"Legionite","reagents":[[251291,1],[248819,1]],"qty":1,"hours":47},{"spell":17565,"product":7076,"name":"Life to Earth","reagents":[[12803,1]],"qty":1,"hours":23},{"spell":11480,"product":6037,"name":"Mithril to Truesilver","reagents":[[3860,1]],"qty":1,"hours":1},{"spell":17563,"product":7080,"name":"Undeath to Water","reagents":[[12808,1]],"qty":1,"hours":23},{"spell":17562,"product":7082,"name":"Water to Air","reagents":[[7080,1]],"qty":1,"hours":23},{"spell":17564,"product":12808,"name":"Water to Undeath","reagents":[[7080,1]],"qty":1,"hours":23},{"spell":18560,"product":14342,"name":"Mooncloth","reagents":[[14256,2]],"qty":1,"hours":95},{"name":"Salt Shaker","spell":19566,"hours":71,"product":15409,"qty":1,"reagents":[[8150,1]]}]
+const cooldownSpells=new Set(cooldowns.map(r=>r.spell))
+function repeatable(r){return !cooldownSpells.has(r.spell)&&!r.cooldown&&!/^Transmute:/i.test(r.name)}
+function craftView(progress=''){
+let pool=recipes[prof].filter(repeatable),hist=dayPrices
+let list=ranked(pool,hist,vendor),priced=pool.filter(r=>score(r,hist,vendor)).length
+let stamp=Math.max(...Object.values(hist).map(v=>v[0]))
+let box=$('hotCraft'),expanded=new Set(Array.from(box.querySelectorAll('details[open]'),el=>el.dataset.spell))
+let folded=localStorage.getItem('shft.collapse.'+prof)==='true'
+let head='<div class="row"><strong>HOT CRAFT · '+prof.toUpperCase()+'</strong><button type="button" id="craftToggle" aria-controls="craftPanel" aria-expanded="'+(!folded)+'" onclick="toggleHotCraft()">'+(folded?'+ Expand':'− Minimize')+'</button></div><div id="craftPanel" '+(folded?'hidden':'')+'><div><small>24h avg · Skill 250+ · 1g minimum profit · 20+ estimated units sold in 24h · No cooldowns</small></div>'
+let body=priced?'<p>No priced craft meets both the 1g profit and 20-unit sales minimums.</p>':'<p>No complete price data available.</p>'
+if(list.length)body=list.map((best,index)=>{
+let open=expanded.has(String(best.spell))
+let {product,qty,skill,name,parts,gross,fee,cost,profit,sale}=best
+let lines=parts.map(({k,n,unit})=>'<div class="row"><div>'+n+' × '+safe(k)+'<small>'+craftLabel(vendor[k]?(vendor[k][1]==='Vendor'?'Vendor':'Vendor · '+vendor[k][1]):'Auction · 24h avg')+' · '+moneyC(unit)+' each</small></div><b>'+moneyC(n*unit)+'</b></div>').join('')
+return '<div style="border-top:1px solid #69502e;margin-top:12px;padding-top:9px"><div class="row"><button onclick="openHot('+product+')">'+'#'+(index+1)+' '+icon(product)+'<div>'+craftLabel(name)+'<small style="display:block">Skill '+skill+' · Makes '+qty+' × '+safe(product)+'</small></div></button><div><div class="gain">+'+moneyC(profit)+'</div><small>Est. profit per craft</small></div></div>'+
+'<div class="row"><span>Materials '+moneyC(cost)+' · Output '+moneyC(gross)+'</span><small>~'+(sale[3]?.toLocaleString()??'—')+' units sold in 24h'+(sale[3]>=100?' · High volume':' · Medium volume')+'</small></div>'+
+'<details data-spell="'+best.spell+'" '+(open?'open':'')+'><summary>Profit breakdown</summary>'+lines+
+'<div class="row"><span>Output · '+qty+' × '+moneyC(sale[1])+' (24h avg)</span><b>'+moneyC(gross)+'</b></div>'+
+'<div class="row"><span>Material cost</span><span>−'+moneyC(cost)+'</span></div><div class="row"><span>Auction cut · 5%</span><span>−'+moneyC(fee)+'</span></div>'+
+'<div class="row"><span>Estimated net profit</span><em>'+moneyC(profit)+'</em></div>'+
+'<small>Uses available hourly lowest buyouts over the past 24 hours ('+sale[2]+' output prices). Vendor ingredients use base unit costs even when auctions are cheaper. Limited stock, location and reputation may affect availability or price. Assumes all output sells together. Excludes relisting costs, cooldown value and bonus yields. Displayed amounts round to copper.</small></details></div>'
+}).join('')
+box.innerHTML=head+body+'<div class="row" style="margin-top:10px"><span class="muted">'+priced+' of '+pool.length+' recipes priced · '+(stamp<weekTarget?'Saved ':'')+new Date(stamp).toLocaleString()+' '+progress+'</span><a class="muted" href="https://umbralmarket.com/forever">Data by Umbral Market</a></div></div>'
+}
+
+function updateCrafts(feed){
+let rows=daily(feed,recipes)
+if(Object.keys(rows).length&&feed.t>=Math.max(...Object.values(dayPrices).map(a=>a[0]))){
+dayPrices=rows
+try{localStorage.craftDay1=JSON.stringify({t:feed.t,rows})}catch{}
+}
+craftView();updateCD(feed);if(!$('panel-crafters').hidden)refreshBench()
+}
+craftView()
+
+
+let cdHistory={"3575":[1797903152000,420.1666666666667,24,12718],"3577":[1797903152000,1307.8333333333333,24,4395],"3860":[1797903152000,1231.8333333333333,24,14210],"6037":[1797903152000,2642.25,24,2936],"7068":[1797903152000,1045.6666666666667,24,3980],"7076":[1797903152000,16653.5,24,869],"7077":[1797903152000,9368.583333333334,24,2086],"7078":[1797903152000,5696.5,24,724],"7080":[1797903152000,46246.416666666664,24,2258],"7082":[1797903152000,3593.3333333333335,24,1053],"8150":[1797903152000,344.8333333333333,24,4133],"12359":[1797903152000,2698.375,24,15429],"12360":[1797903152000,260615.83333333334,24,856],"12363":[1797903152000,139201.29166666666,24,581],"12803":[1797903152000,58872.208333333336,24,1277],"12808":[1797903152000,4565.791666666667,24,1364],"14256":[1797903152000,10837.125,24,1585],"14342":[1797903152000,431853.5,24,530],"15409":[1797903152000,123192.5,24,785],"248819":[1797903152000,198270.58333333334,24,111],"251290":[1797903152000,322949.8333333333,24,140],"251291":[1797903152000,2785.4583333333335,24,4412]}
+const cdTime=h=>Math.max(...Object.values(h).map(r=>r[0]))
+try{let prev=JSON.parse(localStorage.cooldownCosts);if(prev&&cdTime(prev)>cdTime(cdHistory))cdHistory=prev}catch{}
+function updateCD(feed){
+let rows=daily(feed,{cooldowns})
+if(cdTime(rows)>=cdTime(cdHistory)){
+cdHistory=rows
+try{localStorage.cooldownCosts=JSON.stringify(rows)}catch{}
+}
+drawCD()
+}
+function drawCD(){
+
+const feature=[17187,18560,19566]
+const cards=cooldowns.map(r=>({...r,calc:score(r,cdHistory,{})}))
+function card(r){
+let a=r.calc,job=r.spell===18560?'Tailoring':r.spell===19566?'Leatherworking':'Alchemy'
+let title='<div><div class="row"><small>'+job+'</small><b>'+(r.hours<1?'10 min':r.hours+'h')+(r.hours>=23&&job==='Alchemy'?' · shared':'')+'</b></div><button onclick="openHot('+r.product+')">'+icon(r.product)+craftLabel(job==='Alchemy'?'Transmute: '+r.name:r.name)+'</button>'
+if(!a)return title+'<small>Price unavailable</small></div>'
+let net=Math.round(a.profit)
+let details=a.parts.map(({k,n,unit})=>'<div class="row"><div>'+n+' × '+safe(k)+'<br><small>'+ '24h avg'+' · '+moneyC(unit)+' each</small></div><span>'+moneyC(n*unit)+'</span></div>').join('')
+return title+'<em class="net '+(net<0?'down':'')+'">'+(net<0?'−':net>0?'+':'')+moneyC(Math.abs(net))+'</em><small>'+ (net<0?'Loss':net>0?'Profit':'Break-even')+' per use · Cost '+moneyC(a.cost)+'</small>'+
+'<details id="math'+r.spell+'" '+($('math'+r.spell)?.open?'open':'')+'><summary>Calculation</summary>'+details+
+'<div class="row"><span>'+r.qty+' × '+safe(r.product)+'</span><b>'+moneyC(a.gross)+'</b></div><div class="row"><span>5% fee</span><span>−'+moneyC(a.fee)+'</span></div><div class="row"><span>After fee</span><span>'+moneyC(a.gross-a.fee)+'</span></div></details></div>'
+}
+$('featuredCD').innerHTML=feature.map(k=>card(cards.find(r=>r.spell===k))).join('')
+$('alchemyCD').innerHTML=cards.filter(r=>!feature.includes(r.spell)).sort((a,b)=>(b.calc?.profit??-Infinity)-(a.calc?.profit??-Infinity)).map(card).join('')
+$('cdStamp').textContent='US PvE Horde · Snapshot '+new Date(cdTime(cdHistory)).toLocaleString()
+}
+
+drawCD()
+
+async function refreshWeeks(){
+if(weekBusy||!weekTarget)return
+weekBusy=true
+let seen=new Set()
+try{while(true){
+let todo=mats[prof].filter(k=>!seen.has(k)&&!(materialPrices.rows[k]?.[2]>=weekTarget)).slice(0,3)
+if(!todo.length)break
+await Promise.all(todo.map(async k=>{
+seen.add(k)
+try{
+let d=data[k]?.t.at(-1)>=weekTarget?data[k]:(await(await fetch(base+k+'?hours=168',{signal:AbortSignal.timeout(12000)})).json()).series
+let row=weekly(d)
+if(row&&row[2]>=(materialPrices.rows[k]?.[2]||0))materialPrices.rows[k]=row
+}catch{}
+}))
+drawMaterials()
+}
+try{localStorage.weeklyMats=JSON.stringify(materialPrices.rows)}catch{}
+}finally{weekBusy=false}
+}
+$('craftTabs').innerHTML=professions.map((p,i)=>'<button role="tab" id="prof'+i+'" aria-controls="materials" onclick="chooseProf('+i+')">'+p+'</button>').join('')
+$('craftTabs').onkeydown=e=>{
+let n=professions.indexOf(prof),i=({ArrowRight:n+1,ArrowLeft:n+7,Home:0,End:7})[e.key]
+if(i===undefined)return
+e.preventDefault();chooseProf(i%8);$('prof'+i%8).focus()
+}
+function chooseProf(i){prof=professions[i];localStorage.profession=prof;drawMaterials();refreshWeeks();craftView()}
+function drawMaterials(){
+professions.forEach((p,i)=>{let b=$('prof'+i);b.className=p===prof?'on':'';b.tabIndex=p===prof?0:-1;b.setAttribute('aria-selected',String(p===prof))})
+$('materials').setAttribute('aria-labelledby','prof'+professions.indexOf(prof))
+$('materials').innerHTML=mats[prof].map(k=>{
+let [a,o,stamp]=materialPrices.rows[k]||[]
+return '<button onclick="openHot('+k+')">'+icon(k)+safe(k)+'<span>'+(a?money(a)+'<br><small>7D avg '+money(o)+'</small><br>'+change(o,a)+(stamp<weekTarget?'<small> · Saved</small>':''):'<small>No listing</small>')+'</span></button>'
+}).join('')
+$('craftInfo').textContent=prof+' · '+mats[prof].length+' materials used in skill 250+ recipes · '+ 'Oldest snapshot '+new Date(Math.min(...mats[prof].map(k=>materialPrices.rows[k]?.[2]).filter(Boolean))).toLocaleString()
+}
+drawMaterials()
+const betSeed={"t":1797903152000,"total":20,"checked":4,"plans":[{"id":10620,"v":17942,"price":2455,"turn":44047610,"last":20804,"h":2,"entry":2012,"units":370,"cost":744440,"net":86820,"buy":[1655,1654,2009.5],"exits":[{"d":1,"j":6,"prices":[1901.5,1888.5,2433.5],"score":0.08779790300155828,"roi":[0.09149546827794564,0.08468863361547752,0.1504478726051255],"vol":2649,"target":2297,"cap":264,"n":264},{"d":3,"j":10,"prices":[1884.5,2396.5,2405],"score":0.24183795673353067,"roi":[0.08173716012084586,0.3764661426844014,0.1369743717342622],"vol":1062,"target":2534,"cap":106,"n":106}],"asOf":1797899548000,"history":[{"date":20804,"age":0,"price":2009.5,"prices":[2433.5,2405],"roi":0.1465878966799592,"weight":1},{"date":20797,"age":1,"price":1654,"prices":[1888.5,2396.5],"roi":0.16827894702441237,"weight":0.8408964152537145},{"date":20790,"age":2,"price":1655,"prices":[1901.5,1884.5],"roi":0.08869984485996563,"weight":0.7071067811865476},{"date":20783,"age":3,"price":2183,"prices":[2249.5,2065],"roi":-0.04406272053088367,"weight":0.5946035575013605}],"confidence":{"score":36,"level":"Low","wins":3}}]}
+const betDays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+function betWhen(date,h){
+const clock=n=>(n%12||12)+(n%24<12?'am':'pm')
+return betDays[(date+4)%7]+' '+clock(h*2)+'–'+clock(h*2+2)
+}
+function betCard(r){
+let c=r.confidence,n=r.history.length
+let badge='<div class="certainty '+c.level+'"><b>'+c.level+' confidence · '+c.score+'/100</b><meter min="0" max="100" value="'+c.score+'" aria-label="Confidence score"></meter><small>'+c.wins+' of '+n+' weeks profitable'+(n<5?' · Limited history':'')+'</small></div>'
+let proof=r.history.map(row=>{
+let dt=new Date(row.date*86400000).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
+return '<div class="row proof"><span>'+dt+(row.age===0?' · Check week':'')+' · Buy '+money(row.price)+'</span><span>Sell '+row.prices.map(money).join(' / ')+'</span><small>Weight ×'+row.weight.toFixed(2)+'</small><em class="'+(row.roi<0?'down':'')+'">'+(row.roi>0?'+':'')+(100*row.roi).toFixed(1)+'%</em></div>'
+}).join('')
+return '<div class="betcard"><div class="row"><button onclick="openHot('+r.id+')">'+icon(r.id)+safe(r.id)+'</button><small>~'+r.v.toLocaleString()+' sold × '+money(r.price)+' ≈ '+Math.round(r.turn/10000).toLocaleString()+'g / day</small></div>'+
+badge+'<div class="betflow"><div><small>BUY · '+r.units+' units</small><b>'+betWhen(r.last,r.h)+'</b><br>'+money(r.entry)+' or less each<small>Spend '+money(r.cost)+'</small></div><div><small>SELL · target per unit</small>'+
+r.exits.map(e=>'<div class="row"><b>'+betWhen(r.last+e.d,e.j)+'</b><span>'+e.n+' × '+money(e.target)+'</span></div>').join('')+
+'</div><div><small>EST. NET PROFIT</small><strong>+'+money(r.net)+'</strong><small>+'+(100*r.net/r.cost).toFixed(1)+'% on spend · 5% fee included</small></div></div><details><summary>Weekly results and weights</summary>'+proof+'</details></div>'
+}
+let betBusy=false
+function showBets(report,note){
+$('betStatus').textContent=note+' · '+report.checked+' of '+report.total+' histories checked · '+new Date(report.t).toLocaleString('en-US',{timeZone:'America/Chicago'})+' CT'
+$('betPlans').innerHTML=report.plans.map(betCard).join('')||'<p>No qualifying weekly pattern in the histories checked.</p>'
+}
+let savedBets=betSeed
+try{let cache=JSON.parse(localStorage.shftBetsConfidence1);if(cache?.t>savedBets.t)savedBets=cache}catch{}
+showBets(savedBets,'Saved snapshot')
+async function scanBets(feed){
+if(betBusy||!feed?.t)return
+if(savedBets.t===feed.t&&savedBets.checked===savedBets.total){showBets(savedBets,'Market snapshot');return}
+let top=BetEngine.leaders(feed)
+if(!top.length)return
+betBusy=true
+let report={t:feed.t,total:top.length,checked:0,plans:[]},i=0
+async function worker(){
+while(i<top.length){
+let item=top[i++]
+try{
+let response=await fetch(base+item.id+'?hours=720',{signal:AbortSignal.timeout(12000)})
+if(!response.ok)continue
+let {series}=await response.json()
+if(!series?.sold||series.t.length<500||Math.abs(series.t.at(-1)-feed.t)>1.25*hour)continue
+let plan=BetEngine.analyze(await BetEngine.retain(item.id,series),item)
+if(plan)report.plans.push(plan)
+report.checked++
+}catch{}finally{
+$('betStatus').textContent='Scanning market · '+report.checked+' of '+top.length+' histories checked · Showing saved results below'
+await new Promise(done=>setTimeout(done,450))
+}
+}
+}
+try{
+await Promise.all([worker(),worker()])
+if(!report.checked){showBets(savedBets,'History unavailable · Saved snapshot');return}
+report.plans.sort((a,b)=>b.turn-a.turn)
+savedBets=report
+try{localStorage.shftBetsConfidence1=JSON.stringify(report)}catch{}
+showBets(report,report.checked<top.length?'Partial scan':'Market snapshot')
+}finally{betBusy=false}
+}
+
+async function syncCatalog(){
+try{let feed=await(await fetch(base.split('/item/')[0],{signal:AbortSignal.timeout(15000)})).json()
+let {items}=feed;for(let i of items){if(!Number.isSafeInteger(i.id)||!i.name)continue
+names.set(i.id,labels[i.id]||i.name)
+let token=i.icon?.match(/\/(\d+)\.jpg$/)?.[1]
+if(token)icons[i.id]=token
+if(i.cls==='Consumable'&&!raid[i.id])raid[i.id]=[i.name,i.sub]}
+priceRaid(feed);scanBets(feed);weekTarget=feed.t;drawMaterials();refreshWeeks();updateCrafts(feed)
+if(feed.t>=market.t){market=rankMarket(feed);try{localStorage.volumeMarketV3=JSON.stringify(market)}catch{}}
+showMarket()
+if($('query').value)search()}catch{showMarket('Refresh failed · Saved · ')}
+}
+function emptyWatch(){
+localStorage.foreverWatch='[]'
+ids=[];id=undefined;render();$('query').focus()
+}
+$('clearWatch').onclick=()=>{
+if(ids.length&&window.confirm('Remove all '+ids.length+' items from your watchlist on this device?'))emptyWatch()
+}
+$('remove').onclick=()=>{if(ids.length>1){ids=ids.filter(k=>k!=id);selectItem(ids[0])}else if(ids.length)emptyWatch()}
+async function loadItem(k){if(pending.has(k))return;pending.add(k);failed.delete(k);render();try{let j=await(await fetch(base+k+'?hours=720',{signal:AbortSignal.timeout(12000)})).json(),{t,ask}=j.series;if(!t.length||ask.length!=t.length)throw Error();if(!data[k]||t.at(-1)>=data[k].t.at(-1))data[k]={t,ask}
+
+try{localStorage['ah'+k]=JSON.stringify(data[k])}catch{}}catch{failed.add(k)}finally{pending.delete(k);render()}}
+async function refresh(){if($('refresh').disabled)return;$('refresh').disabled=true;let scan=syncCatalog();for(let k of new Set(ids))await loadItem(k);await scan;$('refresh').disabled=false}
+$('refresh').onclick=refresh;setInterval(refresh,hour)
+function render(){
+
+$('clearWatch').disabled=$('remove').disabled=!ids.length
+document.querySelector('.layout article').classList.toggle('empty',!ids.length)
+if(!ids.length){$('list').innerHTML='<p role="status">Your watchlist is empty.</p>';return}
+$('list').innerHTML=ids.map(k=>{let d=data[k],p=d?.ask.at(-1),a=d?.ask[d.t.findLastIndex(t=>Math.abs(d.t.at(-1)-t-24*hour)<=hour)];return '<button class="'+(k==id?'on':'')+'" onclick="selectItem('+k+')">'+icon(k)+safe(k)+'<span>'+money(p)+'<br>'+change(a,p)+'</span></button>'}).join('')
+$('titlebar').innerHTML=icon(id)+'<h2>'+safe(id)+'</h2>'
+$('ranges').innerHTML=[1,7,30].map(n=>'<button class="'+(n==days?'on':'')+'" onclick="days='+n+';render()">'+(n==1?'24H':n+'D')+'</button>').join('')
+let d=data[id],end=d?.t.at(-1)
+$('statusline').textContent=(failed.has(id)?(end?'Refresh failed · ':'No auction data available · '):pending.has(id)?'Updating · ':'')+(end?'Snapshot '+new Date(end).toLocaleString():'No price history loaded')
+
+$('price').innerHTML=money(d?.ask.at(-1));$('stats').innerHTML='';draw()
+if(!d)return
+let vals=points(days).map(x=>x[1]),m=points(7).map(x=>x[1]).sort((a,b)=>a-b),n=m.length
+if(!vals.length)return
+$('price').innerHTML+=vals.length>1?' '+change(vals[0],d.ask.at(-1)):''
+$('stats').innerHTML=[['Period low',Math.min(...vals)],['7-day median',(m[Math.floor(n/2)]+m[Math.ceil(n/2)-1])/2],['Period high',Math.max(...vals)]].map(([l,v])=>'<div><small>'+l+'</small><br>'+money(v)+'</div>').join('')
+}
+function points(n){let {t,ask}=data[id];return t.map((x,i)=>[x,ask[i]]).filter(([x,y])=>y>0&&x>=t.at(-1)-24*n*hour)}
+function draw(pos){let c=$('chart');let w=c.clientWidth,h=c.clientHeight,g=c.getContext('2d');c.width=w*2;c.height=h*2;g.scale(2,2);$('tip').textContent='';if(!data[id])return
+let p=points(days),v=p.map(a=>a[1]);if(!v.length){$('tip').textContent='No price available in this period';return}
+let end=data[id].t.at(-1),span=days*24*hour,min=Math.min(...v),max=Math.max(...v),pad=min===max?Math.max(2,min*.05):0,lo=Math.max(0,min-pad),hi=max+pad,r=hi-lo,X=t=>62+(w-72)*(1+(t-end)/span),Y=y=>15+(h-50)*(hi-y)/r
+g.font='12px system-ui';g.fillStyle='#c5b899'
+for(let i=0;i<=4;i++){let y=15+(h-50)*i/4,a=hi-r*i/4;g.fillText(a>=10000?+(a/10000).toFixed(2)+'g':a>=100?+(a/100).toFixed(2)+'s':Math.round(a)+'c',0,y+4);g.fillRect(60,y,w-70,.25)}
+let count=days===7?(w>=550?7:w>=370?4:w>=230?2:1):w<500?2:days===1?4:5
+for(let i=0;i<=count;i++){let t=end-span+i*span/count;g.textAlign=i==count?'right':i?'center':'left';if(days===7)g.fillText(new Date(t).toLocaleDateString('en-US',{weekday:'short'}),X(t),h-20);g.fillText(new Date(t).toLocaleString('en-US',days==1?{hour:'numeric'}:{month:'short',day:'numeric'}),X(t),h-6)}
+if(p.length>1){g.beginPath();for(let [t,y] of p)g.lineTo(X(t),Y(y));g.strokeStyle='#ffce37';g.lineWidth=1.7;g.stroke();g.lineTo(X(p.at(-1)[0]),h-34);g.lineTo(X(p[0][0]),h-34);let f=g.createLinearGradient(0,0,0,h);f.addColorStop(0,'#ffad1650');f.addColorStop(1,'#ffad1600');g.fillStyle=f;g.fill()}else{
+g.save();g.textAlign='center';g.fillStyle='#c5b899';g.fillText('One price recorded',X(end-span/2),h-64);g.restore()
+}
+let [t,y]=pos==null?p.at(-1):p.reduce((a,b)=>Math.abs(X(a[0])-pos)<Math.abs(X(b[0])-pos)?a:b);g.fillStyle='#efca81';g.fillRect(X(t),10,1,h-43);g.beginPath();g.arc(X(t),Y(y),4,0,7);g.fill();$('tip').textContent=new Date(t).toLocaleString()+'  ·  '+money(y)}
+$('chart').onpointermove=e=>draw(e.offsetX);$('chart').onpointerleave=()=>draw();window.onresize=()=>draw();render();refresh()
+</script><script>
+const mascot=document.querySelector('.mascot')
+mascot.onclick=()=>{
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+mascot.animate([{filter:'brightness(1.35)'},{filter:'none'}],500);return}
+mascot.animate([{transform:'scale(1)'},{transform:'scale(.9, .84)'},{transform:'translateY(-8px) rotate(9deg)'},{transform:'none'}],430)
+for(let i=0;i<14;i++){
+const star=document.createElement('i'),angle=2*Math.PI*i/14,r=mascot.clientWidth*(.53+Math.random()*.2)
+star.textContent='✦';star.style.color=['#ffdc41','#fffad2','#ff9664'][i%3];mascot.append(star)
+star.animate([{transform:'scale(0)'},{opacity:1,offset:.5},{transform:'translate('+Math.cos(angle)*r+'px,'+Math.sin(angle)*r+'px) rotate(145deg)',opacity:0}],580+Math.random()*260).onfinish=()=>star.remove()
+}}
+</script>
+<script>
+const goldClock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',hour:'numeric',hour12:true})
+function goldRank({t,ask,sold},now,limit,style,buy=false){
+ const buckets=new Map(),rows=[],start=Math.ceil(now/hour)*hour
+ const parts=x=>Object.fromEntries(goldClock.formatToParts(x).map(p=>[p.type,p.value]))
+ const key=x=>{let p=parts(x);return p.weekday+p.hour+p.dayPeriod}
+ for(let i=0;i<t.length-1;i++){
+ let a=t[i],b=t[i+1],age=Math.floor((now-a)/(168*hour))
+ if(b>now||age>=16||b-a>1.5*hour||b-a<.5*hour||!(ask[i]>0&&ask[i+1]>0))continue
+ let k=key(a)+'/'+key(b)
+ if(!buckets.has(k))buckets.set(k,new Map())
+ buckets.get(k).set(age,{price:(ask[i]+ask[i+1])/2,v:sold?.[i]>=0&&sold[i]!=null&&sold[i+1]!=null&&sold[i+1]>=0?sold[i]+sold[i+1]:null,w:.85**age})
+ }
+ function mid(a,f){let n=a.reduce((z,x)=>z+x.w,0)/2;return a.slice().sort((x,y)=>f(x)-f(y)).find(x=>(n-=x.w)<=0)}
+ for(let i=0;i<limit;i++){
+ let time=start+i*hour,a=Array.from(buckets.get(key(time)+'/'+key(time+hour))?.values()||[])
+ if(a.length<2)continue
+ let p=mid(a,x=>x.price).price,vs=a.filter(x=>x.v!=null),v=vs.length>=2?mid(vs,x=>x.v).v:null
+ let spread=a.reduce((z,x)=>z+x.w*Math.min(1,Math.abs(x.price/p-1)),0)/a.reduce((z,x)=>z+x.w,0)
+ rows.push({time,p,v,n:a.length,quality:Math.min(1,a.length/8)*(1-spread),delay:i/limit})
+ }
+ let use=!buy&&style!==2&&rows.some(r=>r.v>0)
+ let pool=use?rows.filter(r=>r.v>0):rows
+ for(let r of pool){
+ if(buy){
+ const cheap=pool.filter(x=>x.p>=r.p).length/pool.length
+ r.score=style===2?-r.p:style===1?.6*cheap+.4*(1-r.delay):.8*cheap+.2*r.quality
+ continue
+ }
+ let rank=k=>pool.filter(x=>x[k]<=r[k]).length/pool.length
+ r.score=(use?(style===1?.65*rank('v')+.1*rank('p')+.25*(1-r.delay):.55*rank('p')+.45*rank('v')):rank('p'))*(style===2?1:.75+.25*r.quality)
+ }
+ let picks=[]
+ for(let r of pool.sort((a,b)=>b.score-a.score||a.time-b.time)){
+ if(picks.every(x=>Math.abs(x.time-r.time)>=2*hour))picks.push(r)
+ if(picks.length===3)break
+ }
+ return {picks,use}
+}
+let goldBuy=false,goldStarted=false,goldSeq=0
+function goldInit(){
+ if(goldStarted)return
+ goldStarted=true
+ let q=$('goldQuery'),hits=$('goldHits')
+ let selected
+ const modes=[...$('goldMode').children]
+ modes.forEach((btn,i)=>btn.onclick=()=>{
+ goldBuy=i===1
+ modes.forEach(b=>{b.classList.toggle('on',b===btn);b.setAttribute('aria-pressed',String(b===btn))})
+ $('goldIntro').textContent=goldBuy?'Compare buying now with upcoming low-price windows.':'Find a posting window for an item you already own.'
+ $('goldWhen').textContent=goldBuy?'Buy within':'Post within'
+ $('goldStyle').options[1].textContent=goldBuy?'Quick buy':'Quick sale'
+ $('goldStyle').options[2].textContent=goldBuy?'Lowest price':'Highest price'
+ if(selected)goldRun(selected)
+ })
+ function choose(k){selected=k;q.value=names.get(k)||String(k);hits.innerHTML='';goldRun(k)}
+ for(let field of ['goldQty','goldStyle','goldRange'])$(field).onchange=()=>{goldSeq++;$('goldReport').textContent='Select Find my window to update your results.'}
+ q.oninput=()=>{
+ selected=null;goldSeq++;$('goldReport').textContent=''
+ hits.innerHTML=''
+ for(let k of (q.value.trim()?matches(q.value.trim()).slice(0,10):[])){
+ let b=document.createElement('button');b.type='button';b.innerHTML=icon(k)+safe(k);b.onclick=()=>choose(k);hits.append(b)
+ }
+ }
+ q.onkeydown=e=>{if(e.key==='Escape')hits.innerHTML=''}
+ $('goldForm').onsubmit=e=>{
+ e.preventDefault()
+ let a=matches(q.value.trim()),k=a.find(k=>String(k)===q.value.trim()||names.get(k)?.toLowerCase()===q.value.trim().toLowerCase())||a[0]
+ if(k)choose(k);else $('goldReport').textContent='No matching item found.'
+ }
+ choose(id||defaults[0])
+}
+async function goldRun(k){
+ let seq=++goldSeq,out=$('goldReport'),qty=+$('goldQty').value,style=$('goldStyle').selectedIndex,limit=+$('goldRange').value
+ if(!$('goldForm').reportValidity())return
+ out.textContent='Checking hourly market history…'
+ let s=data[k]
+ try{
+ let j=await(await fetch(base+k+'?hours=720',{signal:AbortSignal.timeout(12000)})).json()
+ if(j.series?.t?.length&&j.series.ask?.length===j.series.t.length)s=j.series.sold?await BetEngine.retain(k,j.series):j.series
+ }catch{}
+ if(seq!==goldSeq)return
+ let now=Date.now()
+ if(!s?.t?.length||now-s.t.at(-1)>48*hour){out.textContent='Recent history unavailable for this item. Try again later.';return}
+ let {picks,use}=goldRank(s,now,limit,style,goldBuy),cur=s.ask.at(-1)
+ let html='<button onclick="openHot('+k+')">'+icon(k)+safe(k)+' · View chart</button><p>'+qty+' units · Latest buyout '+money(cur)+' each · '+goldClock.format(s.t.at(-1))+' CT</p>'
+ if(!picks.length){out.innerHTML=html+'Not enough matching weeks. Try a longer posting range or another item.';return}
+ if(goldBuy){
+ const best=picks[0],low=Math.min(...picks.map(x=>x.p))
+ const wins=cur>0&&Math.round(cur*qty)<Math.round(low*qty)
+ if(wins){
+ html+='<p class="buyAlert">Buy now · '+moneyC(cur*qty)+' for '+qty+(qty===1?' unit':' units')+'<br>Buying now beats every suggested window.</p><details class="buyWindows"><summary>Suggested buying windows ('+picks.length+')</summary>'
+ }else  if(cur>0){
+ html+='<p>Buy now · <b>'+moneyC(cur*qty)+'</b> for '+qty+' units. '+(cur<=low?'Buying now matches or beats all suggested windows.':cur<=best.p?'Buying now beats or matches the top pick. Check the cheaper alternative below.':'')+'</p>'
+ }
+ picks.forEach((r,i)=>{
+ const diff=Math.round((cur-r.p)*qty)
+ const compare=!(cur>0)?'No current comparison':diff===0?'Same as now':diff>0?'Save '+moneyC(diff)+' vs. now':moneyC(-diff)+' more than now'
+ html+='<div class="pick '+(i?'':'best')+'"><div><small>'+(i?'Alternative '+i:'Top buying window')+'</small><strong>'+goldClock.format(r.time)+' – '+goldClock.format(r.time+2*hour).split(', ').at(-1)+' CT</strong><small>'+(r.quality>=.75?'High':r.quality>=.45?'Moderate':'Low')+' confidence · '+r.n+' weeks</small></div><div><small>Typical unit price</small><strong>'+moneyC(r.p)+'</strong></div><div><small>Estimated purchase cost</small><strong>'+moneyC(r.p*qty)+'</strong><small>'+compare+'</small></div></div>'
+ })
+ if(wins)html+='</details>'
+ out.innerHTML=html+'<p><small>Historical lowest buyouts · No seller fee · Prices and available quantities may vary.</small></p>'
+ return
+ }
+ if(!use&&style!==2)html+='<p>Price-only ranking · Insufficient positive sales history.</p>'
+ if(cur&&picks[0].p<=cur)html+='<p>Consider posting now. The top window does not beat the latest buyout.</p>'
+ picks.forEach((r,i)=>{
+ let d=Math.round((r.p-cur)*qty*.95),end=goldClock.format(r.time+2*hour).split(', ').at(-1)
+ html+='<div class="pick '+(i?'':'best')+'"><div><small>'+(i?'Alternative '+i:'Recommended posting window')+'</small><strong>'+goldClock.format(r.time)+' – '+end+' CT</strong><small>'+(r.quality>=.75?'High':r.quality>=.45?'Moderate':'Low')+' confidence · '+r.n+' weeks · '+(r.v==null?'Volume unavailable':'~'+r.v+' sold market-wide in 2h')+'</small></div><div><small>Typical buyout</small><strong>'+money(r.p)+'</strong><small>Per unit</small></div><div><small>Net if all sell</small><strong>'+money(r.p*qty*.95)+'</strong><small>'+(cur?(d?(d>0?'+':'−')+money(Math.abs(d)):'No change')+' vs. now':'No current comparison')+'</small></div></div>'
+ })
+ if(picks[0].v!=null&&qty>picks[0].v)html+='<p>Your quantity exceeds typical market volume for this window. Consider splitting the listing across several windows.</p>'
+ out.innerHTML=html+'<p><small>Historical asking prices · 5% auction fee included · Sales are not guaranteed.</small></p>'
+}
+
+function initBench(){
+const job=$('jobFilter'),query=$('recipeQuery'),sort=$('recipeSort')
+for(let name of Object.keys(recipes).sort())job.add(new Option(name,name))
+function drawBench(){
+ const terms=query.value.toLowerCase().trim().split(/\s+/),box=$('benchRows')
+ const opened=new Set([...box.querySelectorAll('details[open]')].map(el=>el.dataset.key))
+ let rows=[]
+ for(let [profession,list] of Object.entries(recipes)){
+ if(job.value&&profession!==job.value)continue
+ for(let r of list){
+ const key=profession+'-'+r.spell
+ const text=[r.name,names.get(r.product),r.product,r.spell].join(' ').toLowerCase()
+ if(!repeatable(r)||!terms.every(t=>text.includes(t)))continue
+ rows.push({profession,key,r,x:score(r,dayPrices,vendor),sold:dayPrices[r.product]?.[3]})
+ }}
+ rows.sort((a,b)=>(sort.selectedIndex===2?0:sort.selectedIndex===1?(b.sold??-1)-(a.sold??-1):(b.x?.profit??-Infinity)-(a.x?.profit??-Infinity))||a.r.name.localeCompare(b.r.name))
+ let stamp=Math.max(...Object.values(dayPrices).map(v=>v[0]))
+ $('benchCount').textContent=rows.length+' recipes · '+rows.filter(a=>a.x?.profit>0).length+' profitable · 24h averages · '+(isFinite(stamp)?new Date(stamp).toLocaleString():'No snapshot')
+ const price=n=>n==null?'—':moneyC(n)
+ box.innerHTML=rows.map(({profession,key,r,x,sold})=>{
+ let p=x?Math.round(x.profit):null
+ let parts=r.reagents.map(([k,n])=>{
+ let v=vendor[k],unit=v?.[0]??dayPrices[k]?.[1]
+ return '<div class="row"><span>'+n+' × '+safe(k)+'<small>'+craftLabel(v?v[1]:'Auction')+' · '+(unit?price(unit)+' each':'Missing price')+'</small></span><b>'+price(unit?n*unit:null)+'</b></div>'
+ }).join('')
+ let unit=dayPrices[r.product]?.[1]
+ return '<details data-key="'+key+'" '+(opened.has(key)?'open':'')+'><summary><span class="recipeName">'+icon(r.product)+'<span><strong>'+craftLabel(r.name)+'</strong><small>'+profession+' · Skill '+r.skill+' · Makes '+r.qty+'</small></span></span><span>'+price(x?.cost)+'<small>Materials</small></span><span>'+ (sold?.toLocaleString()??'—')+'<small>Sold / 24h</small></span><span style="color:'+(p>0?'#69dfba':p<0?'#ff938b':'#dbcdaa')+'">'+(p==null?'Unpriced':(p<0?'−':p>0?'+':'')+price(Math.abs(p)))+'<small>Net per craft</small></span></summary><div class="breakdown">'+parts+'<div class="row"><span>Output · '+r.qty+' × '+safe(r.product)+'</span><b>'+(unit?price(unit*r.qty):'Missing price')+'</b></div><div class="row"><span>Auction cut · 5%</span>'+price(unit?Math.floor(unit*r.qty*.05):null)+'</div><button onclick="openHot('+r.product+')">Track item &amp; open chart</button></div></details>'
+ }).join('')||'<p>No matching crafts. Try another name or profession.</p>'
+}
+job.onchange=query.oninput=sort.onchange=drawBench
+return drawBench
+}
+const refreshBench=initBench()
+const raidClasses={"Warrior":{"Arms / Fury":"war","Protection":"tank"},"Paladin":{"Holy":"heal","Shockadin":"shock","Retribution":"ret","Protection":"prot"},"Hunter":{"Ranged DPS":"hunt"},"Rogue":{"Physical DPS":"rogue"},"Priest":{"Holy / Discipline":"heal","Shadow":"shadow"},"Shaman":{"Restoration":"heal","Elemental":"spell","Enhancement":"enh"},"Mage":{"Arcane":"spell","Frost":"spell","Fire":"spell"},"Warlock":{"Shadow":"lock","Fire":"spell"},"Druid":{"Restoration":"heal","Balance":"spell","Feral Cat":"cat","Feral Bear":"bear"}}
+const raidExtras={"war":[9206,250351,250335],"tank":[250329,13452,9206,250351,250335],"heal":[250333,250338,9179,250335],"shock":[21546,13452,250338,250341,250335],"ret":[9206,13454,21546,250351,250335],"prot":[250329,13452,21546,13445,250341,250335],"hunt":[250328,250341,250335],"rogue":[9206,250351,250335],"shadow":[13454,250341,250338,250335],"lock":[9264,250338,9179,250335],"enh":[9206,250351,250343,250341,250335],"cat":[9206,250351,250335],"bear":[250329,9206,13445,250351,250335],"spell":[250338,9179,250341,250335]},raidSchools={"Fire":6373,"Frost":17708,"Elemental":250343,"Balance":250343}
+function raidBossCount(raid){return {'Hyjal Summit':13,'Barrow Deeps':9,Onyxia:1}[raid]}
+function planRaid(type,raid,w,bis,prices,override,spec){
+const ony=raid==='Onyxia',pulls=raidBossCount(raid)+w,el=2+w
+const food=(...ids)=>ids.reduce((a,b)=>(prices[b]||Infinity)<(prices[a]||Infinity)?b:a)
+let str=food(250070,20452,250071),agi=food(250069,250072),spellFood=food(13933,13935)
+const map={
+war:[[13452,9206],str,12404,13442,13510],
+tank:[[13445,13452,9206],str,12404,13455,13510],
+heal:[[250341],249870,20747,13444,13511],
+shock:[[13454,13452],spellFood,20750,13444,13512],spell:[[13454],spellFood,20750,13444,13512],
+shadow:[[9264,13454],spellFood,20750,13444,13512],
+lock:[[13454,9264],spellFood,20750,13444,13512],
+ret:[[13452,9206,13454],str,0,13444,13512],
+prot:[[13454,13452],250081,20750,13444,13510],
+hunt:[[13452],agi,0,13444,13510],
+rogue:[[13452],agi,0,7676,13510],
+enh:[[13452,9206],str,0,13444,13510],
+cat:[[13452,9206],agi,0,13444,13510],
+bear:[[13452,9206],str,0,13455,13510]}
+let [buffs,meal,weapon,pot,flask]=map[type]
+if(w>0)buffs=[...new Set([buffs[0],raidSchools[spec],...raidExtras[type],...buffs].filter(Boolean))]
+const rows=buffs.map((k,i)=>[k,bis||i<(w>0?2:1)?el:0])
+rows.push([meal,8])
+if(weapon)rows.push([weapon,bis?4:0])
+if(ony)rows.push([13457,2*pulls])
+rows.push([pot,ony&&pot!==7676?0:pulls],[13446,0])
+if(w&&pot===13444)rows.push([20520,0])
+if(!ony&&bis&&['war','hunt','cat','rogue','enh'].includes(type))flask=274274
+rows.push([override||flask,1])
+return rows
+}
+function raidShop(snapshot){
+const keys=new Set(Object.keys(snapshot.prices).map(Number))
+const cls=$('rClass'),spec=$('rSpec'),raid=$('rRaid'),wipe=$('rWipe'),flask=$('rFlask')
+let settings={}
+try{settings=JSON.parse(localStorage.shftRaidProfile||'{}')||{}}catch{}
+const buff=$('shockChoice')
+if([20750,20746,20747,12404,12643].includes(settings.buff))buff.value=settings.buff
+buff.onchange=()=>prepare()
+let bis=!!settings.bis,live=false,kits={},role='current',quantities={},saved={}
+function options(node,list,choice){
+node.replaceChildren(...list.map(n=>new Option(n,n)))
+if(list.includes(choice))node.value=choice
+}
+options(cls,Object.keys(raidClasses),settings.cls||'Priest')
+options(spec,Object.keys(raidClasses[cls.value]),settings.spec)
+options(raid,['Hyjal Summit','Barrow Deeps','Onyxia'],settings.raid)
+wipe.value=Number.isInteger(settings.w)?settings.w:0
+function prepare(reset=false){
+const w=Math.min(99,Math.max(0,Math.floor(+wipe.value||0))),ony=raid.value==='Onyxia',type=raidClasses[cls.value][spec.value]
+wipe.value=w
+$('shockBuff').hidden=type!=='shock'
+const key=JSON.stringify([cls.value,spec.value,raid.value,w,bis,type==='shock'?buff.value:0])
+let kit=planRaid(type,raid.value,w,bis,snapshot.prices,0,spec.value)
+if(type==='shock'){
+const oil=kit.find(a=>a[0]===20750)
+oil[0]=+buff.value||(bis?20750:20746)
+oil[1]=4
+}
+let auto=kit.at(-1)[0]
+let chosen=reset?0:+flask.value
+flask.replaceChildren(new Option('Auto · '+names.get(auto),0))
+for(let k of [13510,13511,13512,...ony?[]:[274274,274273,274276,274275]])flask.add(new Option(names.get(k)||k,k))
+flask.value=String(chosen||0)
+kit.at(-1)[0]=+flask.value||auto
+kits.current=kit
+quantities=saved[key]??={}
+if(reset)delete quantities.current
+for(let [i,b] of [...$('nightMode').children].entries())b.setAttribute('aria-pressed',String(i===Number(w>0)))
+for(let [i,b] of [...$('budgetMode').children].entries())b.setAttribute('aria-pressed',String(i===Number(bis)))
+$('nightInfo').textContent='2 hours · '+(raidBossCount(raid.value)+(ony?' boss':' bosses'))+' · '+(w?w+' wipes':'no wipes')+' · '+(raidBossCount(raid.value)+w)+' pull(s).'
+$('rAdvice').textContent=(bis?'BiS includes secondary buffs and applicable weapon buffs. Gear and stat caps can change the best choice. ':'Budget starts with one core elixir, food and pull consumables. Add extras below. ')+(ony?'Allow two fire protection potions per pull instead of regular potions. They share a cooldown.':'Natural flask bonuses here include Aggression (crit), Accuracy (hit), Precision (avoidance reduction) and Swiftness (haste).')+(type==='rogue'?' Tea has a five-minute cooldown.':'')
+if(type==='shock')$('rAdvice').textContent+=' Choose one oil or stone for four applications. Auto uses Lesser Wizard Oil for Budget and Wizard Oil for BiS. Set quantity to zero to skip.'
+if(w>0)$('rAdvice').textContent='Progression · '+(2+w)+' of each selected elixir. Budget includes two core elixirs. BiS includes all suggested elixirs. Some effects overlap and may not stack. Set any quantity to 0 to skip it. '+$('rAdvice').textContent.slice($('rAdvice').textContent.indexOf(ony?'Allow two':'Natural flask'))
+try{localStorage.shftRaidProfile=JSON.stringify({buff:+buff.value,cls:cls.value,spec:spec.value,raid:raid.value,w,bis})}catch{}
+draw()
+}
+cls.onchange=()=>{options(spec,Object.keys(raidClasses[cls.value]));prepare(true)}
+spec.onchange=raid.onchange=()=>prepare(true)
+wipe.onchange=flask.onchange=()=>prepare()
+;[...$('nightMode').children].forEach((b,i)=>b.onclick=()=>{wipe.value=i?10:0;prepare()})
+;[...$('budgetMode').children].forEach((b,i)=>b.onclick=()=>{bis=!!i;prepare()})
+function totals(){
+ let sum=0,missing=0
+ kits[role].forEach(([k,n],i)=>{
+ let count=quantities[role][i],price=snapshot.prices[k]
+ if(count&&!price)missing++
+ let cost=price*count
+ sum+=cost||0
+ $('raidLine'+i).textContent=count&&!price?'—':moneyC(cost||0)
+ if(i>=kits[role].length-2)$(i===kits[role].length-1?'raidWith':'raidWithout').textContent=missing?'Incomplete · '+moneyC(sum):moneyC(sum)
+ })
+ }
+ function draw(){
+ let kit=kits[role]
+ quantities[role]??=kit.map(a=>a[1])
+ $('raidLines').innerHTML=kit.map(([k,n],i)=>'<div class="raidLine"><button onclick="openHot('+k+')">'+icon(k)+'<span>'+safe(k)+(n===0?'<small>Optional</small>':i===kit.length-1?'<small>Optional flask</small>':'')+'</span></button><span>'+(snapshot.prices[k]?moneyC(snapshot.prices[k]):'No listing')+'</span><input aria-label="Quantity for '+safe(k).replaceAll('"','&quot;')+'" type="number" min="0" max="999" value="'+quantities[role][i]+'"><b id="raidLine'+i+'"></b></div>').join('')
+ $('raidLines').querySelectorAll('input').forEach((field,i)=>{
+ field.oninput=()=>{quantities[role][i]=Math.min(999,Math.max(0,Math.floor(+field.value||0)));if(field.value)field.value=quantities[role][i];totals()}
+ field.onblur=()=>field.value=quantities[role][i]
+ })
+ $('raidStamp').textContent=(live?'Market snapshot':'Saved prices')+' · '+new Date(snapshot.t).toLocaleString()+' · US PvE Horde'
+ totals()
+ }
+ $('raidReset').onclick=()=>prepare(true)
+ prepare()
+ return feed=>{
+ let col=feed.f.indexOf('ask')
+ if(col<0||feed.t<snapshot.t)return
+ let prices={}
+ for(let i of feed.items)if(keys.has(i.id)&&i.o?.[col]>0)prices[i.id]=i.o[col]
+ snapshot={t:feed.t,prices};live=true;prepare()
+ }
+}
+const priceRaid=raidShop({"t":1797903152000,"prices":{"6373":100,"7676":373,"9179":2947,"9206":6398,"9264":6296,"12404":550,"12643":580,"13442":9500,"13444":10584,"13445":797,"13446":2495,"13452":4746,"13454":9594,"13455":3941,"13457":13000,"13510":199998,"13511":204500,"13512":220000,"13933":527,"13935":998,"17708":2775,"20452":1445,"20520":15000,"20746":1029,"20747":1400,"20750":3699,"21546":4439,"249870":2218,"250069":1328,"250070":1272,"250071":1199,"250072":1948,"250081":939,"250328":17499,"250329":6199,"250333":4484,"250335":3950,"250338":14884,"250341":7299,"250343":6386,"250351":10275,"274273":269899,"274274":409900,"274275":274999,"274276":407600}})
+const dashboardTabs=Array.from(document.querySelectorAll('.dashboard-tabs button'))
+function showDashboard(index,push=false){
+ dashboardTabs.forEach((tab,i)=>{
+  const active=i===index
+  tab.setAttribute('aria-selected',String(active))
+  tab.tabIndex=active?0:-1
+  document.getElementById(tab.getAttribute('aria-controls')).hidden=!active
+ })
+ document.getElementById('remove').hidden=index!==0
+ const hash='#'+dashboardTabs[index].id.slice(4)
+ if(push && location.hash!==hash)window.history.pushState(null,'',hash)
+ if(index===0)draw()
+ if(index===5)goldInit()
+ if(index===6)refreshBench()
+}
+function readDashboard(){
+ showDashboard(Math.max(0,dashboardTabs.findIndex(t=>t.id==='tab-'+location.hash.slice(1))))
+}
+dashboardTabs.forEach((tab,i)=>{
+ tab.onclick=()=>showDashboard(i,true)
+ tab.onkeydown=e=>{
+  const n=dashboardTabs.length
+  const j=({Home:0,End:n-1,ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n})[e.key]
+  if(typeof j!=='number')return
+  e.preventDefault()
+  dashboardTabs[j].focus()
+  showDashboard(j,true)
+ }
+})
+window.addEventListener('hashchange',readDashboard)
+readDashboard()
+</script></html>
