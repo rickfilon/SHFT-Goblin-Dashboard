@@ -33,3 +33,7 @@ For subsequent updates, review your changes before committing.
     git push
 
 Pushing updates the GitHub repository only. The existing hosted dashboard uses a separate deployment process.
+
+## Automatic GitHub Pages deployment
+
+Publish this repository using GitHub Desktop. In the repository on GitHub, open Settings → Pages and select GitHub Actions as the source. Under Actions, choose Deploy dashboard to GitHub Pages and run it on main for the initial deployment. Each subsequent push to main deploys dist. The deployment job links to the site. This creates a separate, normally public website and does not update the ChatGPT Site.
